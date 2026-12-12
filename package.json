@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "find out/_next/static/media -name '*.wasm' -size +24M -delete 2>/dev/null || true",
     "start": "next start",
     "lint": "eslint"
   },
