@@ -124,6 +124,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         height: 580,
         fit: "cover",
         cornerRadius: 20,
+        src: "/samples/news-city.webp",
         placeholderLabel: { bn: "ছবি যোগ করুন", en: "Upload Photo" },
       },
       {
@@ -212,6 +213,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 100,
         stroke: "#f59e0b",
         strokeWidth: 4,
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "বক্তার ছবি", en: "Speaker" },
       },
       {
@@ -359,6 +361,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         width: 1080,
         height: 1350,
         fit: "cover",
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "ব্যাকগ্রাউন্ড ছবি দিন", en: "Background Photo" },
       },
       {
@@ -536,6 +539,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 200,
         stroke: "#fde68a",
         strokeWidth: 8,
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "আপনার ছবি দিন", en: "Your Photo" },
       },
       {
@@ -601,6 +605,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 28,
         stroke: "#fb7185",
         strokeWidth: 6,
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "জন্মদিনের ছবি", en: "Birthday Photo" },
       },
       {
@@ -733,6 +738,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         height: 520,
         fit: "cover",
         cornerRadius: 20,
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "বৈশাখী ছবি দিন", en: "Boishakh Photo" },
       },
       {
@@ -793,6 +799,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         height: 600,
         fit: "cover",
         cornerRadius: 24,
+        src: "/samples/product-showcase.webp",
         placeholderLabel: { bn: "পণ্যের ছবি দিন", en: "Product Photo" },
       },
       {
@@ -928,6 +935,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         height: 580,
         fit: "cover",
         cornerRadius: 24,
+        src: "/samples/product-showcase.webp",
         placeholderLabel: { bn: "প্রোডাক্টের ছবি দিন", en: "Product Photo" },
       },
       {
