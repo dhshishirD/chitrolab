@@ -257,7 +257,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                 href={getLocalePath("/templates", locale)}
                 className="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2"
               >
-                <span>{isBn ? "সব টেমপ্লেট দেখুন (৬৮টি)" : "Explore Templates (68)"}</span>
+                <span>{isBn ? "সব টেমপ্লেট দেখুন (৭২টি)" : "Explore Templates (72)"}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
