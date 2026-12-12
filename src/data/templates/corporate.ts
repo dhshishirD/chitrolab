@@ -40,6 +40,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 200,
         fit: "contain",
         cornerRadius: 16,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "কোম্পানি লোগো", en: "Company Logo" },
       },
       {
@@ -138,6 +139,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 190,
         fit: "contain",
         cornerRadius: 12,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
       {
@@ -240,6 +242,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 18,
         stroke: "#ffffff",
         strokeWidth: 6,
+        src: "/samples/portrait-sample.svg",
         placeholderLabel: { bn: "কর্মীর ছবি", en: "Staff Photo" },
       },
       {
@@ -363,6 +366,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 340,
         fit: "cover",
         cornerRadius: 16,
+        src: "/samples/portrait-sample.svg",
         placeholderLabel: { bn: "অতিথির ছবি", en: "Guest Photo" },
       },
       {
@@ -434,6 +438,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 140,
         fit: "contain",
         cornerRadius: 12,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
       {
@@ -579,6 +584,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 160,
         fit: "contain",
         cornerRadius: 12,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
       {
@@ -704,6 +710,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 150,
         fit: "contain",
         cornerRadius: 12,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
       {
@@ -1254,6 +1261,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 120,
         fit: "contain",
         cornerRadius: 10,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
       {
@@ -1392,6 +1400,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 220,
         fit: "contain",
         cornerRadius: 16,
+        src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "কোম্পানি লোগো", en: "Company Logo" },
       },
       {
@@ -1417,6 +1426,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 620,
         fit: "cover",
         cornerRadius: 24,
+        src: "/samples/product-showcase.svg",
         placeholderLabel: { bn: "প্রোডাক্ট বা সেবার ছবি", en: "Feature Photo" },
       },
       {

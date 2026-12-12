@@ -28,6 +28,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         width: 1080,
         height: 690,
         fit: "cover",
+        src: "/samples/news-city.svg",
         placeholderLabel: { bn: "নিউজের ছবি দিন", en: "Add News Photo" },
       },
       {

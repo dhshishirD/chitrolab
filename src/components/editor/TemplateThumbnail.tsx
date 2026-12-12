@@ -1,0 +1,162 @@
+"use client";
+
+import type { TemplateDocument } from "@/lib/editor/types";
+
+export function TemplateThumbnail({
+  doc,
+  className = "w-full h-full",
+}: {
+  doc: TemplateDocument;
+  className?: string;
+}) {
+  const { width, height, background } = doc.canvas;
+
+  return (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      className={className}
+      preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true"
+    >
+      <rect x={0} y={0} width={width} height={height} fill={background} />
+      {doc.layers.map((layer) => {
+        if (layer.type === "rect") {
+          return (
+            <rect
+              key={layer.id}
+              x={layer.x}
+              y={layer.y}
+              width={layer.width}
+              height={layer.height}
+              rx={layer.cornerRadius ?? 0}
+              fill={layer.fill}
+              stroke={layer.stroke}
+              strokeWidth={layer.strokeWidth ?? 0}
+              opacity={layer.opacity ?? 1}
+            />
+          );
+        }
+
+        if (layer.type === "circle") {
+          return (
+            <circle
+              key={layer.id}
+              cx={layer.x}
+              cy={layer.y}
+              r={layer.radius}
+              fill={layer.fill}
+              stroke={layer.stroke}
+              strokeWidth={layer.strokeWidth ?? 0}
+              opacity={layer.opacity ?? 1}
+            />
+          );
+        }
+
+        if (layer.type === "image-slot") {
+          const clipId = `clip-${doc.id}-${layer.id}`;
+          return (
+            <g key={layer.id}>
+              <defs>
+                <clipPath id={clipId}>
+                  <rect
+                    x={layer.x}
+                    y={layer.y}
+                    width={layer.width}
+                    height={layer.height}
+                    rx={layer.cornerRadius ?? 0}
+                  />
+                </clipPath>
+              </defs>
+              <rect
+                x={layer.x}
+                y={layer.y}
+                width={layer.width}
+                height={layer.height}
+                rx={layer.cornerRadius ?? 0}
+                fill="#f2efe9"
+              />
+              {layer.src && (
+                <image
+                  href={layer.src}
+                  x={layer.x}
+                  y={layer.y}
+                  width={layer.width}
+                  height={layer.height}
+                  preserveAspectRatio={
+                    layer.fit === "cover" ? "xMidYMid slice" : "xMidYMid meet"
+                  }
+                  clipPath={`url(#${clipId})`}
+                />
+              )}
+              {layer.stroke && (layer.strokeWidth ?? 0) > 0 && (
+                <rect
+                  x={layer.x}
+                  y={layer.y}
+                  width={layer.width}
+                  height={layer.height}
+                  rx={layer.cornerRadius ?? 0}
+                  fill="none"
+                  stroke={layer.stroke}
+                  strokeWidth={layer.strokeWidth}
+                />
+              )}
+            </g>
+          );
+        }
+
+        if (layer.type === "text") {
+          const lines = layer.text.split("\n").slice(0, 3);
+          const anchor =
+            layer.align === "center"
+              ? "middle"
+              : layer.align === "right"
+              ? "end"
+              : "start";
+          const tx =
+            layer.align === "center"
+              ? layer.x + layer.width / 2
+              : layer.align === "right"
+              ? layer.x + layer.width
+              : layer.x;
+
+          return (
+            <g key={layer.id}>
+              {lines.map((line, i) => (
+                <text
+                  key={i}
+                  x={tx}
+                  y={layer.y + layer.fontSize * 0.9 + i * layer.fontSize * (layer.lineHeight ?? 1.28)}
+                  fontFamily={layer.fontFamily}
+                  fontSize={layer.fontSize}
+                  fontWeight={layer.fontWeight ?? 700}
+                  fill={layer.fill}
+                  stroke={layer.stroke}
+                  strokeWidth={layer.strokeWidth ? layer.strokeWidth * 0.6 : 0}
+                  paintOrder="stroke"
+                  textAnchor={anchor}
+                >
+                  {line.slice(0, 34)}
+                </text>
+              ))}
+            </g>
+          );
+        }
+
+        if (layer.type === "sticker") {
+          return (
+            <text
+              key={layer.id}
+              x={layer.x}
+              y={layer.y + layer.fontSize * 0.85}
+              fontSize={layer.fontSize}
+            >
+              {layer.text}
+            </text>
+          );
+        }
+
+        return null;
+      })}
+    </svg>
+  );
+}

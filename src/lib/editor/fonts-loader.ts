@@ -3,8 +3,8 @@ import { BANGLA_FONTS } from "@/config/fonts";
 let stylesheetInjected = false;
 
 /**
- * Dynamically injects Google Fonts CSS for canvas-only Bangla OFL fonts
- * so the homepage remains ultra-light while the editor gets all 10 fonts.
+ * Dynamically injects Google Fonts CSS for canvas-only Google OFL fonts
+ * while self-hosted fonts (Kalpurush, Siyam Rupali, Nikosh) load from /fonts/.
  */
 export function ensureCanvasFontsStylesheet(): void {
   if (typeof document === "undefined" || stylesheetInjected) return;
@@ -14,7 +14,12 @@ export function ensureCanvasFontsStylesheet(): void {
     return;
   }
 
-  const families = BANGLA_FONTS.map((f) => `family=${f.googleQuery}`).join("&");
+  const families = BANGLA_FONTS.filter((f) => f.source === "google" && f.googleQuery)
+    .map((f) => `family=${f.googleQuery}`)
+    .join("&");
+
+  if (!families) return;
+
   const link = document.createElement("link");
   link.id = "chitrolab-canvas-fonts";
   link.rel = "stylesheet";

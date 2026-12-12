@@ -24,6 +24,8 @@ import { TOOLS, type ToolCategory, type ToolDefinition } from "@/config/tools";
 import { getDictionary } from "@/i18n/dictionaries";
 import { getLocalePath, type Locale } from "@/i18n/types";
 import { getRecentTools, type RecentToolUsage } from "@/lib/storage/recent";
+import { CORPORATE_TEMPLATES } from "@/data/templates/corporate";
+import { TemplateThumbnail } from "@/components/editor/TemplateThumbnail";
 import { ToolIcon } from "@/components/ui/ToolIcon";
 
 const QUICK_SEARCH_CHIPS: Record<Locale, string[]> = {
@@ -263,7 +265,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 py-2.5 px-2">
                   <div className="text-lg font-bold text-[#5eead4]">
-                    {isBn ? "১৬টি" : "16"}
+                    {isBn ? "১৯টি" : "19"}
                   </div>
                   <div className="text-[11px] text-[#d4d4d8]">
                     {isBn ? "জনপ্রিয় ফন্ট" : "Popular Fonts"}
@@ -323,27 +325,36 @@ export function HomeView({ locale }: { locale: Locale }) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {CORPORATE_QUICK_ITEMS.map((item) => (
-              <Link
-                key={item.id}
-                href={`${getLocalePath("/corporate-branding", locale)}/#tpl=${item.id}`}
-                className="studio-card studio-card-interactive rounded-xl p-4 flex flex-col justify-between group"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="w-9 h-9 rounded-lg bg-[#eef7f5] flex items-center justify-center">
-                    <CorporateItemIcon name={item.icon} />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            {CORPORATE_QUICK_ITEMS.map((item) => {
+              const tpl = CORPORATE_TEMPLATES.find((t) => t.id === item.id);
+              return (
+                <Link
+                  key={item.id}
+                  href={`${getLocalePath("/corporate-branding", locale)}/#tpl=${item.id}`}
+                  className="studio-card studio-card-interactive rounded-xl p-3 flex flex-col justify-between group"
+                >
+                  <div className="h-32 sm:h-36 w-full rounded-lg overflow-hidden bg-[#faf8f4] border border-[#e5e1d8] flex items-center justify-center p-1.5">
+                    {tpl ? (
+                      <TemplateThumbnail doc={tpl} className="w-full h-full" />
+                    ) : (
+                      <CorporateItemIcon name={item.icon} />
+                    )}
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#707875] group-hover:text-[#0d5c54] transition-transform group-hover:translate-x-0.5" />
-                </div>
-                <div className="mt-3.5">
-                  <div className="text-sm sm:text-base font-bold text-[#141817] group-hover:text-[#0d5c54] transition-colors">
-                    {item.title[locale]}
+                  <div className="mt-3 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold text-[#141817] group-hover:text-[#0d5c54] transition-colors truncate">
+                        {item.title[locale]}
+                      </div>
+                      <div className="text-[11px] text-[#707875] mt-0.5 truncate">
+                        {item.meta[locale]}
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#707875] group-hover:text-[#0d5c54] shrink-0 transition-transform group-hover:translate-x-0.5" />
                   </div>
-                  <div className="text-xs text-[#707875] mt-0.5">{item.meta[locale]}</div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

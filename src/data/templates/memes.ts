@@ -26,6 +26,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         width: 1080,
         height: 1080,
         fit: "cover",
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "মিমের ছবি দিন", en: "Add Meme Photo" },
       },
       {
@@ -95,6 +96,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 778,
         fit: "cover",
         cornerRadius: 16,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "রিঅ্যাকশন ছবি দিন", en: "Reaction Photo" },
       },
     ],
@@ -140,6 +142,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 740,
         fit: "cover",
         cornerRadius: 14,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "বাম ছবি", en: "Left Photo" },
       },
       {
@@ -151,6 +154,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 740,
         fit: "cover",
         cornerRadius: 14,
+        src: "/samples/meme-contrast.svg",
         placeholderLabel: { bn: "ডান ছবি", en: "Right Photo" },
       },
       {
@@ -200,6 +204,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 504,
         fit: "cover",
         cornerRadius: 14,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "‘না’ রিঅ্যাকশন ছবি", en: "‘No’ Reaction" },
       },
       {
@@ -235,6 +240,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 504,
         fit: "cover",
         cornerRadius: 14,
+        src: "/samples/meme-contrast.svg",
         placeholderLabel: { bn: "‘হ্যাঁ’ রিঅ্যাকশন ছবি", en: "‘Yes’ Reaction" },
       },
       {
@@ -282,6 +288,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 510,
         fit: "cover",
         cornerRadius: 10,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "প্যানেল ১", en: "Panel 1" },
       },
       {
@@ -293,6 +300,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 510,
         fit: "cover",
         cornerRadius: 10,
+        src: "/samples/meme-contrast.svg",
         placeholderLabel: { bn: "প্যানেল ২", en: "Panel 2" },
       },
       {
@@ -304,6 +312,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 510,
         fit: "cover",
         cornerRadius: 10,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "প্যানেল ৩", en: "Panel 3" },
       },
       {
@@ -315,6 +324,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 510,
         fit: "cover",
         cornerRadius: 10,
+        src: "/samples/meme-contrast.svg",
         placeholderLabel: { bn: "প্যানেল ৪", en: "Panel 4" },
       },
       {
@@ -410,6 +420,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 120,
         fit: "cover",
         cornerRadius: 60,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "অবতার", en: "Avatar" },
       },
       {
@@ -470,6 +481,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         width: 1080,
         height: 760,
         fit: "cover",
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "মজার ছবি দিন", en: "Funny Photo" },
       },
       {
@@ -539,6 +551,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         fit: "cover",
         stroke: "#ffffff",
         strokeWidth: 4,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "ছবি যোগ করুন", en: "Add Photo" },
       },
       {
@@ -588,6 +601,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         width: 1080,
         height: 1350,
         fit: "cover",
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "পোর্ট্রেট ছবি দিন", en: "Portrait Photo" },
       },
       {
@@ -731,6 +745,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 20,
         stroke: "#18181b",
         strokeWidth: 4,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "মজার ছবি দিন", en: "Funny Photo" },
       },
     ],
@@ -779,6 +794,7 @@ export const MEME_TEMPLATES: TemplateDocument[] = [
         height: 610,
         fit: "cover",
         cornerRadius: 20,
+        src: "/samples/meme-reaction.svg",
         placeholderLabel: { bn: "ছবি বা রিঅ্যাকশন দিন", en: "Add Reaction Photo" },
       },
     ],
