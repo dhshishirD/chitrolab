@@ -48,7 +48,7 @@ const ELECTION_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 20,
         stroke: "#065f46",
         strokeWidth: 4,
-        src: "/samples/portrait-sample.svg",
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "প্রার্থীর ছবি দিন", en: "Candidate Photo" },
       },
       {
@@ -148,7 +148,7 @@ const ELECTION_TEMPLATES: TemplateDocument[] = [
         height: 460,
         fit: "cover",
         cornerRadius: 16,
-        src: "/samples/portrait-sample.svg",
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "প্রার্থীর ছবি", en: "Candidate Photo" },
       },
       {

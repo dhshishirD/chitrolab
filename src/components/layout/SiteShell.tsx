@@ -77,12 +77,12 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          <nav className="hidden lg:flex items-center gap-0.5 min-w-0" aria-label="Main navigation">
             {quickNav.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="px-3 py-2 text-sm font-medium text-[#52525b] hover:text-[#18181b] hover:bg-[#f3f1ec] rounded-lg transition-colors"
+                className="px-2.5 py-1.5 text-[13px] font-medium text-[#52525b] hover:text-[#18181b] hover:bg-[#f3f1ec] rounded-lg transition-colors whitespace-nowrap"
               >
                 {item.label}
               </Link>
@@ -90,7 +90,7 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
             {draftCount > 0 && (
               <Link
                 href={getLocalePath("/bangla-photocard-maker", locale)}
-                className="px-3 py-2 text-sm font-medium text-[#0d5c54] hover:bg-[#eef7f5] rounded-lg transition-colors"
+                className="px-2.5 py-1.5 text-[13px] font-medium text-[#0d5c54] hover:bg-[#eef7f5] rounded-lg transition-colors whitespace-nowrap"
               >
                 {locale === "bn"
                   ? `আমার কাজ (${formatNumber(draftCount, locale)})`
@@ -99,11 +99,11 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
             )}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href={switchHref}
               id="lang-switcher"
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-[#18181b] bg-white border border-[#d6d3cb] rounded-lg hover:bg-[#f3f1ec] transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs sm:text-[13px] font-medium text-[#18181b] bg-white border border-[#d6d3cb] rounded-lg hover:bg-[#f3f1ec] transition-colors whitespace-nowrap"
               title={t.nav.switchLang}
             >
               <Globe className="w-4 h-4 text-[#0f766e]" />
@@ -114,7 +114,7 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
               type="button"
               id="open-support-btn"
               onClick={() => setSupportOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#065f46] bg-[#eef7f5] border border-[#cde8e2] rounded-lg hover:bg-[#dcf0ec] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium text-[#065f46] bg-[#eef7f5] border border-[#cde8e2] rounded-lg hover:bg-[#dcf0ec] transition-colors cursor-pointer whitespace-nowrap"
             >
               <Heart className="w-4 h-4" />
               <span>{t.nav.support}</span>
@@ -122,7 +122,7 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
 
             <Link
               href={getLocalePath("/bangla-photocard-maker", locale)}
-              className="hidden md:inline-flex items-center gap-1.5 btn-primary px-3.5 py-2 rounded-lg text-sm"
+              className="hidden md:inline-flex items-center gap-1.5 btn-primary px-3 py-1.5 rounded-lg text-[13px] whitespace-nowrap"
             >
               <span>{locale === "bn" ? "এডিটরে যান" : "Open Editor"}</span>
               <ArrowRight className="w-4 h-4" />

@@ -362,6 +362,10 @@ export function StudioWorkspace({
         .map((l) => l.fontFamily);
       await ensureFontsLoaded(usedFonts);
 
+      if (typeof document !== "undefined" && "fonts" in document) {
+        await document.fonts.ready;
+      }
+
       // Give React/Konva 1 frame to hide Transformer handles
       await new Promise((r) => requestAnimationFrame(() => r(null)));
 

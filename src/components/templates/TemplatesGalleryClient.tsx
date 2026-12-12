@@ -22,6 +22,7 @@ const FILTER_PILLS = [
   { key: "all", label: { bn: "সব টেমপ্লেট", en: "All Templates" } },
   { key: "news", label: { bn: "নিউজ ও ফটোকার্ড", en: "News Photocards" } },
   { key: "quote", label: { bn: "মতামত ও উক্তি", en: "Quotes & Podcast" } },
+  { key: "frame", label: { bn: "ফটো ও টেক্সট ফ্রেম", en: "DP & Text Frames" } },
   { key: "corporate", label: { bn: "কর্পোরেট ও প্রিন্ট", en: "Corporate & Print" } },
   { key: "meme", label: { bn: "ভাইরাল মিম", en: "Viral Memes" } },
   { key: "islamic", label: { bn: "ঈদ ও ইসলামিক", en: "Eid & Islamic" } },
@@ -43,6 +44,8 @@ export function TemplatesGalleryClient({ locale }: { locale: Locale }) {
           ? { bn: "নিউজ কার্ড", en: "News Card" }
           : doc.subcategory === "quote"
           ? { bn: "মতামত ও উক্তি", en: "Quotes" }
+          : doc.subcategory === "frame"
+          ? { bn: "ফটো ও টেক্সট ফ্রেম", en: "DP & Text Frame" }
           : doc.subcategory === "islamic"
           ? { bn: "ইসলামিক ও ঈদ", en: "Islamic & Eid" }
           : doc.subcategory === "greeting"
@@ -67,6 +70,14 @@ export function TemplatesGalleryClient({ locale }: { locale: Locale }) {
 
     return [...pcEntries, ...corpEntries, ...memeEntries];
   }, [locale]);
+
+  const countsByFilter = useMemo(() => {
+    const counts: Record<string, number> = { all: allEntries.length };
+    for (const entry of allEntries) {
+      counts[entry.filterKey] = (counts[entry.filterKey] ?? 0) + 1;
+    }
+    return counts;
+  }, [allEntries]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -103,8 +114,8 @@ export function TemplatesGalleryClient({ locale }: { locale: Locale }) {
           </h1>
           <p className="mt-2 text-sm text-[#4a524f]">
             {isBn
-              ? "নিউজ ফটোকার্ড, উক্তি, পডকাস্ট, কর্পোরেট বিজনেস কার্ড, ক্যাশ মেমো, লোগো ও ভাইরাল মিম — যেকোনো টেমপ্লেটে ক্লিক করে সরাসরি এডিট করুন।"
-              : "News photocards, quotes, podcast splits, business cards, cash memos, logos & viral memes — click any card to customize free."}
+              ? "নিউজ ফটোকার্ড, উক্তি, ফটো ফ্রেম, কর্পোরেট বিজনেস কার্ড, ক্যাশ মেমো, লোগো ও ভাইরাল মিম — যেকোনো টেমপ্লেটে ক্লিক করে সরাসরি এডিট করুন।"
+              : "News photocards, quotes, DP frames, business cards, cash memos, logos & viral memes — click any card to customize free."}
           </p>
         </div>
 
@@ -136,6 +147,7 @@ export function TemplatesGalleryClient({ locale }: { locale: Locale }) {
       <div className="flex flex-wrap gap-2" role="tablist">
         {FILTER_PILLS.map((pill) => {
           const active = activeFilter === pill.key;
+          const count = countsByFilter[pill.key] ?? 0;
           return (
             <button
               key={pill.key}
@@ -143,13 +155,20 @@ export function TemplatesGalleryClient({ locale }: { locale: Locale }) {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveFilter(pill.key)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                 active
                   ? "bg-[#0d5c54] text-white"
                   : "bg-white text-[#4a524f] border border-[#e5e1d8] hover:bg-[#f2efe9]"
               }`}
             >
-              {pill.label[locale]}
+              <span>{pill.label[locale]}</span>
+              <span
+                className={`text-[11px] px-1.5 py-0.5 rounded-full ${
+                  active ? "bg-white/20 text-white" : "bg-[#f2efe9] text-[#57534e]"
+                }`}
+              >
+                {formatNumber(count, locale)}
+              </span>
             </button>
           );
         })}

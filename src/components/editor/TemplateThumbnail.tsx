@@ -105,7 +105,30 @@ export function TemplateThumbnail({
         }
 
         if (layer.type === "text") {
-          const lines = layer.text.split("\n").slice(0, 3);
+          const approxCharWidth = Math.max(8, layer.fontSize * 0.54);
+          const maxChars = Math.max(10, Math.floor(layer.width / approxCharWidth));
+          const wrappedLines: string[] = [];
+          for (const rawLine of layer.text.split("\n")) {
+            const words = rawLine.trim().split(/\s+/).filter(Boolean);
+            if (words.length === 0) {
+              wrappedLines.push("");
+              continue;
+            }
+            let current = words[0];
+            for (let w = 1; w < words.length; w++) {
+              const candidate = `${current} ${words[w]}`;
+              if (candidate.length <= maxChars) {
+                current = candidate;
+              } else {
+                wrappedLines.push(current);
+                current = words[w];
+              }
+            }
+            wrappedLines.push(current);
+          }
+          const lines = wrappedLines.slice(0, 4);
+          const lineHeight = layer.lineHeight ?? 1.28;
+          const textClipId = `tclip-${doc.id}-${layer.id}`;
           const anchor =
             layer.align === "center"
               ? "middle"
@@ -121,23 +144,35 @@ export function TemplateThumbnail({
 
           return (
             <g key={layer.id}>
-              {lines.map((line, i) => (
-                <text
-                  key={i}
-                  x={tx}
-                  y={layer.y + layer.fontSize * 0.9 + i * layer.fontSize * (layer.lineHeight ?? 1.28)}
-                  fontFamily={layer.fontFamily}
-                  fontSize={layer.fontSize}
-                  fontWeight={layer.fontWeight ?? 700}
-                  fill={layer.fill}
-                  stroke={layer.stroke}
-                  strokeWidth={layer.strokeWidth ? layer.strokeWidth * 0.6 : 0}
-                  paintOrder="stroke"
-                  textAnchor={anchor}
-                >
-                  {line.slice(0, 34)}
-                </text>
-              ))}
+              <defs>
+                <clipPath id={textClipId}>
+                  <rect
+                    x={Math.max(0, layer.x - 4)}
+                    y={Math.max(0, layer.y - 4)}
+                    width={layer.width + 8}
+                    height={Math.max(layer.fontSize * lineHeight * 4.4, layer.fontSize * 1.6)}
+                  />
+                </clipPath>
+              </defs>
+              <g clipPath={`url(#${textClipId})`}>
+                {lines.map((line, i) => (
+                  <text
+                    key={i}
+                    x={tx}
+                    y={layer.y + layer.fontSize * 0.9 + i * layer.fontSize * lineHeight}
+                    fontFamily={layer.fontFamily}
+                    fontSize={layer.fontSize}
+                    fontWeight={layer.fontWeight ?? 700}
+                    fill={layer.fill}
+                    stroke={layer.stroke}
+                    strokeWidth={layer.strokeWidth ? layer.strokeWidth * 0.6 : 0}
+                    paintOrder="stroke"
+                    textAnchor={anchor}
+                  >
+                    {line}
+                  </text>
+                ))}
+              </g>
             </g>
           );
         }

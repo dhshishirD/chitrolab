@@ -242,7 +242,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         cornerRadius: 18,
         stroke: "#ffffff",
         strokeWidth: 6,
-        src: "/samples/portrait-sample.svg",
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "কর্মীর ছবি", en: "Staff Photo" },
       },
       {
@@ -366,7 +366,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 340,
         fit: "cover",
         cornerRadius: 16,
-        src: "/samples/portrait-sample.svg",
+        src: "/samples/portrait-sample.webp",
         placeholderLabel: { bn: "অতিথির ছবি", en: "Guest Photo" },
       },
       {
@@ -1426,7 +1426,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 620,
         fit: "cover",
         cornerRadius: 24,
-        src: "/samples/product-showcase.svg",
+        src: "/samples/product-showcase.webp",
         placeholderLabel: { bn: "প্রোডাক্ট বা সেবার ছবি", en: "Feature Photo" },
       },
       {
