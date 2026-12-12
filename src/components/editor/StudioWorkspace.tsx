@@ -17,6 +17,7 @@ import {
   ImagePlus,
   Redo2,
   Scissors,
+  SlidersHorizontal,
   Smile,
   Square,
   Trash2,
@@ -97,6 +98,7 @@ export function StudioWorkspace({
   const [showStickers, setShowStickers] = useState(false);
   const [showDrafts, setShowDrafts] = useState(false);
   const [showBrandKit, setShowBrandKit] = useState(false);
+  const [showQuickFill, setShowQuickFill] = useState(false);
   const [brandKit, setBrandKit] = useState<BrandKit>(() => loadBrandKit());
   const [drafts, setDrafts] = useState<LocalProjectDraft[]>([]);
   const [draftId, setDraftId] = useState<string>(() => `draft-${toolId}-${Date.now()}`);
@@ -497,6 +499,19 @@ export function StudioWorkspace({
             </button>
             <button
               type="button"
+              id="btn-toggle-quick-fill"
+              onClick={() => setShowQuickFill((v) => !v)}
+              className={`px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer border ${
+                showQuickFill
+                  ? "bg-[#0d5c54] text-white border-[#0d5c54]"
+                  : "btn-secondary"
+              }`}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" />
+              <span>{isBn ? "দ্রুত কার্ড" : "Quick Fill"}</span>
+            </button>
+            <button
+              type="button"
               id="btn-toggle-brand-kit"
               onClick={() => setShowBrandKit((v) => !v)}
               className="btn-secondary px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
@@ -516,6 +531,101 @@ export function StudioWorkspace({
             </button>
           </div>
         </div>
+
+        {/* Mobile-First Quick Fill Drawer (10-second photo + text + 2x download) */}
+        {showQuickFill && (() => {
+          const primaryPhotoSlot =
+            doc.layers.find((l): l is ImageSlotLayer => l.type === "image-slot" && l.bindingKey === "photo") ??
+            doc.layers.find((l): l is ImageSlotLayer => l.type === "image-slot");
+          const topTextLayers = doc.layers
+            .filter((l): l is TextLayer => l.type === "text" && !l.locked)
+            .slice()
+            .sort((a, b) => b.fontSize - a.fontSize)
+            .slice(0, 3);
+
+          return (
+            <div className="p-4 rounded-xl bg-[#faf8f4] border border-[#e5e1d8] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#141817]">
+                    {isBn
+                      ? "দ্রুত কার্ড তৈরি (লেয়ার না ধরেই ছবি ও লেখা পরিবর্তন করুন)"
+                      : "Quick Fill (Edit photo & headlines directly without dragging layers)"}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() => exportCanvas("png", 2)}
+                  className="btn-primary px-3.5 py-2 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>{isBn ? "ডাউনলোড PNG (2x)" : "Download 2x PNG"}</span>
+                </button>
+              </div>
+
+              {primaryPhotoSlot && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => requestPhotoUpload(primaryPhotoSlot.id)}
+                    className="btn-secondary px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <ImagePlus className="w-3.5 h-3.5 text-[#0d5c54]" />
+                    <span>{isBn ? "ছবি পরিবর্তন / আপলোড" : "Upload / Replace Photo"}</span>
+                  </button>
+                  {primaryPhotoSlot.src && (
+                    <button
+                      type="button"
+                      disabled={removingBg}
+                      onClick={() => handleRemoveSlotBg(primaryPhotoSlot)}
+                      className="btn-secondary px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                    >
+                      <Scissors className="w-3.5 h-3.5 text-[#0d5c54]" />
+                      <span>
+                        {removingBg
+                          ? isBn
+                            ? "কাটআউট তৈরি হচ্ছে..."
+                            : "Removing Background..."
+                          : isBn
+                          ? "ব্যাকগ্রাউন্ড সরান"
+                          : "Remove Background"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {topTextLayers.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  {topTextLayers.map((tl, idx) => (
+                    <label key={tl.id} className="text-xs font-semibold text-[#52525b] flex flex-col gap-1">
+                      <span>
+                        {idx === 0
+                          ? isBn
+                            ? "প্রধান শিরোনাম"
+                            : "Main Headline"
+                          : idx === 1
+                          ? isBn
+                            ? "উপ-শিরোনাম / বিবরণ"
+                            : "Subtitle / Attribution"
+                          : isBn
+                          ? "অতিরিক্ত লেখা / ব্যাজ"
+                          : "Badge / Footer Text"}
+                      </span>
+                      <textarea
+                        rows={2}
+                        value={tl.text}
+                        onChange={(e) => updateLayer(tl.id, { text: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-sm text-[#141817] focus:border-[#0d5c54] outline-none"
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Brand Kit Drawer (Save once, apply across all templates) */}
         {showBrandKit && (
