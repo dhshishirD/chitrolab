@@ -70,6 +70,7 @@ const ImageToPdfTool = dynamic(
 
 import { PHOTOCARD_SUBCATEGORIES, PHOTOCARD_TEMPLATES } from "@/data/templates/photocards";
 import { MEME_SUBCATEGORIES, MEME_TEMPLATES } from "@/data/templates/memes";
+import { CORPORATE_SUBCATEGORIES, CORPORATE_TEMPLATES } from "@/data/templates/corporate";
 
 export function ToolRenderer({
   toolId,
@@ -105,6 +106,16 @@ export function ToolRenderer({
           locale={locale}
           templates={MEME_TEMPLATES}
           subcategories={MEME_SUBCATEGORIES}
+        />
+      );
+    case "corporate-branding":
+      return (
+        <StudioWorkspace
+          toolId="corporate-branding"
+          toolSlug="corporate-branding"
+          locale={locale}
+          templates={CORPORATE_TEMPLATES}
+          subcategories={CORPORATE_SUBCATEGORIES}
         />
       );
     case "background-remover":

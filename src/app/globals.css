@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --surface-paper: #faf9f6;
+  --surface-paper: #faf8f4;
   --surface-card: #ffffff;
-  --surface-subtle: #f3f1ec;
-  --ink-primary: #18181b;
-  --ink-secondary: #52525b;
-  --ink-muted: #71717a;
-  --border-hairline: #e7e5e0;
-  --border-strong: #d6d3cb;
-  --accent-primary: #0f766e;
-  --accent-primary-hover: #0d5f59;
-  --accent-soft: #ecfdf5;
-  --accent-soft-text: #065f46;
-  --caution-bg: #fff7ed;
-  --caution-border: #fed7aa;
-  --caution-text: #9a3412;
+  --surface-subtle: #f2efe9;
+  --ink-primary: #141817;
+  --ink-secondary: #4a524f;
+  --ink-muted: #707875;
+  --border-hairline: #e5e1d8;
+  --border-strong: #cfc9bc;
+  --accent-primary: #0d5c54;
+  --accent-primary-hover: #094640;
+  --accent-soft: #eef7f5;
+  --accent-soft-text: #094640;
+  --caution-bg: #fff8f1;
+  --caution-border: #f4d2b0;
+  --caution-text: #8c3b0e;
 }
 
 @theme inline {
@@ -39,37 +39,43 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Tactile card surface */
+/* Custom architectural studio surface */
 .studio-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
-  transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  box-shadow: 0 1px 2px rgba(20, 24, 23, 0.03);
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .studio-card-interactive:hover {
   border-color: var(--border-strong);
-  box-shadow: 0 6px 20px rgba(24, 24, 27, 0.06);
+  box-shadow: 0 8px 24px -6px rgba(20, 24, 23, 0.07);
   transform: translateY(-1px);
 }
 
+/* Bespoke tactile buttons — crisp geometry, subtle inner edge */
 .btn-primary {
   background-color: var(--accent-primary);
   color: #ffffff;
   font-weight: 600;
-  transition: background-color 150ms ease, transform 120ms ease;
+  letter-spacing: 0.01em;
+  border: 1px solid rgba(9, 70, 64, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 1px 2px rgba(13, 92, 84, 0.18);
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 100ms ease;
 }
 
 .btn-primary:hover:not(:disabled) {
   background-color: var(--accent-primary-hover);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 3px 8px rgba(13, 92, 84, 0.2);
 }
 
 .btn-primary:active:not(:disabled) {
-  transform: translateY(0.5px);
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
 }
 
 .btn-primary:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -78,12 +84,17 @@ body {
   color: var(--ink-primary);
   border: 1px solid var(--border-strong);
   font-weight: 500;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  box-shadow: 0 1px 1px rgba(20, 24, 23, 0.025);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 100ms ease;
 }
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--surface-subtle);
-  border-color: #a8a29e;
+  border-color: #b5ae9e;
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 /* Accessible focus ring */

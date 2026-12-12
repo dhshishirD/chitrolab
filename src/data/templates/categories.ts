@@ -2,6 +2,7 @@ import type { LocalizedText } from "@/i18n/types";
 import type { TemplateDocument } from "@/lib/editor/types";
 import { PHOTOCARD_TEMPLATES } from "./photocards";
 import { MEME_TEMPLATES } from "./memes";
+import { CORPORATE_TEMPLATES } from "./corporate";
 
 const ELECTION_TEMPLATES: TemplateDocument[] = [
   {
@@ -377,6 +378,43 @@ export const TEMPLATE_CATEGORIES: TemplateCategoryPage[] = [
         a: {
           bn: "একদমই না—সব টেমপ্লেট ও ফন্ট বাণিজ্যিক ব্যবহারের জন্য সম্পূর্ণ উন্মুক্ত ও ফ্রি।",
           en: "Yes, all templates and OFL fonts are free for personal and commercial use.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "corporate-print",
+    toolId: "corporate-branding",
+    title: {
+      bn: "কর্পোরেট প্রিন্ট ও ব্র্যান্ডিং কিট (১৬টি টেমপ্লেট)",
+      en: "Corporate Print & Branding Kit (16 Templates)",
+    },
+    seoTitle: {
+      bn: "বিজনেস কার্ড, আইডি কার্ড, ক্যাশ মেমো, লেটারহেড ও লোগো টেমপ্লেট (ফ্রি)",
+      en: "Free Business Card, ID Card, Cash Memo, Letterhead & Logo Templates",
+    },
+    metaDescription: {
+      bn: "বিজনেস কার্ড, অফিস আইডি কার্ড, ক্যাশ মেমো, ইনভয়েস, লেটারহেড, সার্টিফিকেট, লোগো, মেনু কার্ড, এনভেলপ ও ভাউচার — সব একসাথে ফ্রি ও প্রিন্ট-রেডি।",
+      en: "Business cards, ID cards, cash memos, invoices, letterheads, certificates, logos, menus, envelopes & vouchers free and print-ready.",
+    },
+    intro: {
+      bn: "যেকোনো কোম্পানি বা ব্যবসার সম্পূর্ণ ব্র্যান্ডিং ও প্রিন্টের জন্য ১৬টি টেমপ্লেট—এক ক্লিকেই আপনার লোগো ও রঙ বসান।",
+      en: "16 corporate branding & print templates with 1-click Brand Kit application.",
+    },
+    templates: CORPORATE_TEMPLATES,
+    safetyNotice: {
+      bn: "সতর্কতা: আইডি কার্ড কেবল প্রতিষ্ঠানের নিজস্ব কর্মী বা নমুনার জন্য; কোনো সরকারি নথি বা সিল তৈরি নিষিদ্ধ।",
+      en: "Notice: ID cards are strictly for your own staff or samples; forging official IDs or seals is prohibited.",
+    },
+    faqs: [
+      {
+        q: {
+          bn: "ব্র্যান্ড কিট কীভাবে কাজ করে?",
+          en: "How does the Brand Kit work?",
+        },
+        a: {
+          bn: "এডিটরের উপরে “ব্র্যান্ড কিট” বাটনে গিয়ে একবার কোম্পানির নাম, লোগো ও রঙ সেভ করলে যেকোনো টেমপ্লেটে ১ ক্লিকেই অটো বসে যায়।",
+          en: "Save your company name, logo, and colors once in the Brand Kit drawer, then apply them to any template in 1 click.",
         },
       },
     ],

@@ -24,11 +24,11 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
   const switchHref = getLocalePath(currentPath, otherLocale);
 
   const quickNav = [
+    { label: locale === "bn" ? "কর্পোরেট কিট" : "Brand Kit", href: getLocalePath("/corporate-branding", locale) },
     { label: locale === "bn" ? "টেমপ্লেট" : "Templates", href: getLocalePath("/templates", locale) },
     { label: t.nav.photocard, href: getLocalePath("/bangla-photocard-maker", locale) },
     { label: t.nav.meme, href: getLocalePath("/bangla-meme-generator", locale) },
     { label: t.nav.compressor, href: getLocalePath("/image-compressor", locale) },
-    { label: t.nav.bijoy, href: getLocalePath("/unicode-to-bijoy", locale) },
   ];
 
   async function copyNumber(key: string, value: string) {

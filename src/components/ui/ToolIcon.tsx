@@ -1,4 +1,5 @@
 import {
+  Briefcase,
   Eraser,
   Files,
   FileText,
@@ -22,6 +23,8 @@ export function ToolIcon({
   className?: string;
 }) {
   switch (name) {
+    case "briefcase":
+      return <Briefcase className={className} />;
     case "layout-template":
       return <LayoutTemplate className={className} />;
     case "smile-plus":

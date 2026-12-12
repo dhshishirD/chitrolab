@@ -25,7 +25,8 @@ export interface ToolDefinition {
     | "pen-tool"
     | "file-stack"
     | "scissors"
-    | "images";
+    | "images"
+    | "briefcase";
   shortTitle: LocalizedText;
   title: LocalizedText;
   seoTitle: LocalizedText;
@@ -827,6 +828,86 @@ export const TOOLS: ToolDefinition[] = [
     ],
     faqs: [],
     relatedIds: ["pdf-merge", "pdf-split", "image-compressor"],
+  },
+  {
+    id: "corporate-branding",
+    slug: "corporate-branding",
+    category: "design",
+    status: "live",
+    icon: "briefcase",
+    shortTitle: {
+      bn: "কর্পোরেট ব্র্যান্ডিং ও প্রিন্ট কিট",
+      en: "Corporate Branding & Print Kit",
+    },
+    title: {
+      bn: "কর্পোরেট ব্র্যান্ডিং ও প্রিন্ট স্টুডিও (বিজনেস কার্ড, ক্যাশ মেমো, লোগো, লেটারহেড)",
+      en: "Corporate Branding & Print Studio (Business Card, Cash Memo, Logo, Letterhead)",
+    },
+    seoTitle: {
+      bn: "বিজনেস কার্ড, আইডি কার্ড, ক্যাশ মেমো ও লোগো মেকার (ফ্রি) — প্রিন্ট-রেডি",
+      en: "Free Business Card, ID Card, Cash Memo, Letterhead & Logo Maker",
+    },
+    metaDescription: {
+      bn: "ব্যবসা ও প্রতিষ্ঠানের জন্য বিজনেস কার্ড, অফিস আইডি কার্ড, ক্যাশ মেমো, ইনভয়েস, লেটারহেড, সার্টিফিকেট, লোগো, মেনু ও ব্র্যান্ড কিট তৈরি করুন ফ্রি।",
+      en: "Design print-ready business cards, staff ID cards, cash memos, invoices, letterheads, certificates, logos & saved brand kits free.",
+    },
+    tagline: {
+      bn: "১৬টি কর্পোরেট প্রিন্ট টেমপ্লেট + এক-ক্লিক ব্র্যান্ড কিট (লোগো, রঙ, ফন্ট অটো-বসানো)",
+      en: "16 corporate print templates + 1-click Brand Kit (auto-apply logo, colors & font)",
+    },
+    searchKeywords: [
+      "business card",
+      "visiting card",
+      "id card",
+      "cash memo",
+      "invoice",
+      "letterhead",
+      "logo maker",
+      "certificate",
+      "menu card",
+      "brand kit",
+      "বিজনেস কার্ড",
+      "আইডি কার্ড",
+      "ক্যাশ মেমো",
+      "ইনভয়েস",
+      "লেটারহেড",
+      "লোগো",
+      "সার্টিফিকেট",
+      "মেনু কার্ড",
+      "ভাউচার",
+      "এনভেলপ",
+    ],
+    steps: [
+      {
+        bn: "উপরে “ব্র্যান্ড কিট” বাটনে ক্লিক করে আপনার কোম্পানির নাম, লোগো ও রঙ একবার সেভ করুন।",
+        en: "Click “Brand Kit” above to save your company name, logo, and colors once.",
+      },
+      {
+        bn: "বিজনেস কার্ড, ক্যাশ মেমো, লেটারহেড, লোগো বা ১৬টি প্রিন্ট টেমপ্লেট থেকে বাছাই করুন।",
+        en: "Pick from Business Cards, Cash Memo, Letterhead, Logo, or any of the 16 print templates.",
+      },
+      {
+        bn: "“সেভ ও ক্যানভাসে বসান” ক্লিক করে হাই-রেজোলিউশন PNG/JPG প্রিন্টের জন্য ডাউনলোড করুন।",
+        en: "Click Apply Brand Kit and export crisp high-resolution PNG/JPG ready for print.",
+      },
+    ],
+    faqs: [
+      {
+        q: {
+          bn: "বিজনেস কার্ড ও A4 প্রিন্টের মাপ কি প্রেসের উপযোগী?",
+          en: "Are the Business Card and A4 templates sized for printing?",
+        },
+        a: {
+          bn: "হ্যাঁ, বিজনেস কার্ড 1050×600 px (3.5×2 ইঞ্চি @ 300 DPI) এবং লেটারহেড/ইনভয়েস A4 অনুপাতে সেট করা আছে; HD PNG (2x) হিসেবে ডাউনলোড করতে পারবেন।",
+          en: "Yes, Business Cards use 1050×600 px (3.5×2 in @ 300 DPI) and Letterheads/Invoices use A4 proportions.",
+        },
+      },
+    ],
+    relatedIds: ["qr-code-generator", "signature-cleaner", "background-remover"],
+    safetyNotice: {
+      bn: "সতর্কতা: আইডি কার্ড টেমপ্লেট কেবল আপনার প্রতিষ্ঠানের নিজস্ব কর্মী বা নমুনার জন্য। সরকারি আইডি, NID বা অনুমোদনহীন সিল তৈরি সম্পূর্ণ নিষিদ্ধ।",
+      en: "Notice: ID card templates are strictly for your own organization's staff or samples. Forging government IDs or official seals is prohibited.",
+    },
   },
 ];
 

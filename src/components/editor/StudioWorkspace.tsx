@@ -9,6 +9,7 @@ import {
   AlignRight,
   ArrowDown,
   ArrowUp,
+  Briefcase,
   Copy,
   Download,
   FolderOpen,
@@ -30,6 +31,7 @@ import type {
   TemplateDocument,
   TextLayer,
 } from "@/lib/editor/types";
+import { loadBrandKit, saveBrandKit, type BrandKit } from "@/lib/storage/brand-kit";
 import { deleteDraft, listDrafts, saveDraft } from "@/lib/storage/drafts";
 import { recordToolUsage } from "@/lib/storage/recent";
 
@@ -51,6 +53,9 @@ const SIZE_PRESETS = [
   { id: "sq", label: "1080×1080 (Square)", w: 1080, h: 1080 },
   { id: "port", label: "1080×1350 (FB/IG)", w: 1080, h: 1350 },
   { id: "wide", label: "1200×675 (News/YT)", w: 1200, h: 675 },
+  { id: "bcard", label: "1050×600 (Business Card)", w: 1050, h: 600 },
+  { id: "a4p", label: "1240×1754 (A4 Portrait)", w: 1240, h: 1754 },
+  { id: "a4l", label: "1754×1240 (A4 Landscape)", w: 1754, h: 1240 },
 ];
 
 interface StudioWorkspaceProps {
@@ -87,6 +92,8 @@ export function StudioWorkspace({
   );
   const [showStickers, setShowStickers] = useState(false);
   const [showDrafts, setShowDrafts] = useState(false);
+  const [showBrandKit, setShowBrandKit] = useState(false);
+  const [brandKit, setBrandKit] = useState<BrandKit>(() => loadBrandKit());
   const [drafts, setDrafts] = useState<LocalProjectDraft[]>([]);
   const [draftId, setDraftId] = useState<string>(() => `draft-${toolId}-${Date.now()}`);
   const [saveNotice, setSaveNotice] = useState<string>("");
@@ -96,6 +103,7 @@ export function StudioWorkspace({
   useEffect(() => {
     ensureCanvasFontsStylesheet();
     listDrafts(toolId).then(setDrafts);
+    setBrandKit(loadBrandKit());
   }, [toolId]);
 
   const filteredTemplates = useMemo(() => {
@@ -418,6 +426,15 @@ export function StudioWorkspace({
             )}
             <button
               type="button"
+              id="btn-toggle-brand-kit"
+              onClick={() => setShowBrandKit((v) => !v)}
+              className="btn-secondary px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Briefcase className="w-3.5 h-3.5 text-[#0d5c54]" />
+              <span>{isBn ? "ব্র্যান্ড কিট" : "Brand Kit"}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setShowDrafts((v) => !v)}
               className="btn-secondary px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
             >
@@ -428,6 +445,157 @@ export function StudioWorkspace({
             </button>
           </div>
         </div>
+
+        {/* Brand Kit Drawer (Save once, apply across all templates) */}
+        {showBrandKit && (
+          <div className="p-4 rounded-xl bg-[#faf8f4] border border-[#e5e1d8] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-xs sm:text-sm font-bold text-[#141817]">
+                  {isBn
+                    ? "আপনার ব্র্যান্ড কিট (একবার সেভ করলে সব ডিজাইনে ১ ক্লিকে বসবে)"
+                    : "Your Brand Kit (Save once, apply to any template in 1 click)"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                id="btn-apply-brand-kit"
+                onClick={async () => {
+                  saveBrandKit(brandKit);
+                  await ensureFontsLoaded([brandKit.fontFamily]);
+                  const next = cloneDoc(doc);
+                  next.layers = next.layers.map((layer) => {
+                    if (layer.bindingKey === "brandName" && layer.type === "text") {
+                      return { ...layer, text: brandKit.companyName, fontFamily: brandKit.fontFamily };
+                    }
+                    if (layer.bindingKey === "brandTagline" && layer.type === "text") {
+                      return { ...layer, text: brandKit.tagline, fontFamily: brandKit.fontFamily };
+                    }
+                    if (layer.bindingKey === "brandContact" && layer.type === "text") {
+                      return {
+                        ...layer,
+                        text: `${brandKit.phone}  ·  ${brandKit.email}\n${brandKit.address}`,
+                        fontFamily: brandKit.fontFamily,
+                      };
+                    }
+                    if (layer.bindingKey === "brandLogo" && layer.type === "image-slot" && brandKit.logoDataUrl) {
+                      return { ...layer, src: brandKit.logoDataUrl };
+                    }
+                    if (layer.bindingKey === "brandPrimaryBg" && (layer.type === "rect" || layer.type === "circle")) {
+                      return { ...layer, fill: brandKit.primaryColor };
+                    }
+                    if (layer.bindingKey === "brandAccentBg" && (layer.type === "rect" || layer.type === "circle")) {
+                      return { ...layer, fill: brandKit.accentColor };
+                    }
+                    return layer;
+                  });
+                  commitDoc(next);
+                  setShowBrandKit(false);
+                }}
+                className="btn-primary px-3.5 py-1.5 rounded-lg text-xs cursor-pointer"
+              >
+                {isBn ? "সেভ ও ক্যানভাসে বসান" : "Save & Apply to Canvas"}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input
+                type="text"
+                value={brandKit.companyName}
+                onChange={(e) => setBrandKit({ ...brandKit, companyName: e.target.value })}
+                placeholder={isBn ? "কোম্পানির নাম" : "Company Name"}
+                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
+              />
+              <input
+                type="text"
+                value={brandKit.tagline}
+                onChange={(e) => setBrandKit({ ...brandKit, tagline: e.target.value })}
+                placeholder={isBn ? "স্লোগান / ট্যাগলাইন" : "Tagline"}
+                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
+              />
+              <input
+                type="text"
+                value={brandKit.phone}
+                onChange={(e) => setBrandKit({ ...brandKit, phone: e.target.value })}
+                placeholder={isBn ? "ফোন নম্বর" : "Phone"}
+                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
+              />
+              <input
+                type="email"
+                value={brandKit.email}
+                onChange={(e) => setBrandKit({ ...brandKit, email: e.target.value })}
+                placeholder={isBn ? "ইমেইল" : "Email"}
+                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
+              />
+              <input
+                type="text"
+                value={brandKit.address}
+                onChange={(e) => setBrandKit({ ...brandKit, address: e.target.value })}
+                placeholder={isBn ? "ঠিকানা" : "Address"}
+                className="sm:col-span-2 px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4a524f]">
+                <span>{isBn ? "প্রাইমারি রঙ:" : "Primary:"}</span>
+                <input
+                  type="color"
+                  value={brandKit.primaryColor}
+                  onChange={(e) => setBrandKit({ ...brandKit, primaryColor: e.target.value })}
+                  className="w-8 h-7 rounded border border-[#cfc9bc] cursor-pointer"
+                />
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4a524f]">
+                <span>{isBn ? "অ্যাকসেন্ট:" : "Accent:"}</span>
+                <input
+                  type="color"
+                  value={brandKit.accentColor}
+                  onChange={(e) => setBrandKit({ ...brandKit, accentColor: e.target.value })}
+                  className="w-8 h-7 rounded border border-[#cfc9bc] cursor-pointer"
+                />
+              </label>
+              <select
+                value={brandKit.fontFamily}
+                onChange={(e) => setBrandKit({ ...brandKit, fontFamily: e.target.value })}
+                className="px-2.5 py-1.5 rounded-lg border border-[#cfc9bc] bg-white text-xs"
+              >
+                {BANGLA_FONTS.map((f) => (
+                  <option key={f.id} value={f.family}>
+                    {f.label[locale]}
+                  </option>
+                ))}
+              </select>
+              <label className="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">
+                <span>
+                  {brandKit.logoDataUrl
+                    ? isBn
+                      ? "লোগো পরিবর্তন করুন ✓"
+                      : "Change Logo ✓"
+                    : isBn
+                    ? "লোগো আপলোড করুন"
+                    : "Upload Logo"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === "string") {
+                        setBrandKit((prev) => ({ ...prev, logoDataUrl: reader.result as string }));
+                      }
+                    };
+                    reader.readAsDataURL(f);
+                  }}
+                />
+              </label>
+            </div>
+          </div>
+        )}
 
         {/* Horizontal Template Picker */}
         <div className="flex gap-2.5 overflow-x-auto pb-1.5">
