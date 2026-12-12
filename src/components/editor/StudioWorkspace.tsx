@@ -16,6 +16,7 @@ import {
   FolderOpen,
   ImagePlus,
   Redo2,
+  Scissors,
   Smile,
   Square,
   Trash2,
@@ -101,6 +102,33 @@ export function StudioWorkspace({
   const [draftId, setDraftId] = useState<string>(() => `draft-${toolId}-${Date.now()}`);
   const [saveNotice, setSaveNotice] = useState<string>("");
   const [exporting, setExporting] = useState(false);
+  const [removingBg, setRemovingBg] = useState(false);
+  const [bgStatus, setBgStatus] = useState<string>("");
+
+  async function handleRemoveSlotBg(layer: ImageSlotLayer) {
+    if (!layer.src || removingBg) return;
+    setRemovingBg(true);
+    setBgStatus(isBn ? "ব্যাকগ্রাউন্ড সরানো হচ্ছে..." : "Removing background...");
+    try {
+      const resp = await fetch(layer.src);
+      const blob = await resp.blob();
+      const { removeBackground } = await import("@imgly/background-removal");
+      const outBlob = await removeBackground(blob);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Read failed"));
+        reader.readAsDataURL(outBlob);
+      });
+      updateLayer(layer.id, { src: dataUrl, transparentBg: true });
+      setBgStatus(isBn ? "ব্যাকগ্রাউন্ড সরানো সম্পন্ন" : "Background removed");
+      setTimeout(() => setBgStatus(""), 2500);
+    } catch {
+      setBgStatus(isBn ? "আবার চেষ্টা করুন" : "Could not process image");
+    } finally {
+      setRemovingBg(false);
+    }
+  }
 
   // Load canvas fonts stylesheet, existing IndexedDB drafts, and optional #tpl=hash
   useEffect(() => {
@@ -1069,6 +1097,32 @@ export function StudioWorkspace({
                         : "Upload Photo"}
                     </span>
                   </button>
+                  {selectedLayer.src && (
+                    <div className="space-y-1">
+                      <button
+                        type="button"
+                        disabled={removingBg}
+                        onClick={() => handleRemoveSlotBg(selectedLayer)}
+                        className="w-full btn-secondary py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                      >
+                        <Scissors className="w-3.5 h-3.5 text-[#0d5c54]" />
+                        <span>
+                          {removingBg
+                            ? isBn
+                              ? "কাটআউট তৈরি হচ্ছে..."
+                              : "Removing Background..."
+                            : isBn
+                            ? "ব্যাকগ্রাউন্ড সরান (ফ্রি)"
+                            : "Remove Background (Free)"}
+                        </span>
+                      </button>
+                      {bgStatus && (
+                        <p className="text-[11px] text-center text-[#0d5c54] font-medium">
+                          {bgStatus}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-2">
                     {(["cover", "contain"] as const).map((fitMode) => (
                       <button

@@ -2,6 +2,15 @@
 
 import type { TemplateDocument } from "@/lib/editor/types";
 
+function angleToCoords(angle = 180) {
+  const rad = ((angle - 90) * Math.PI) / 180;
+  const x2 = 50 + Math.cos(rad) * 50;
+  const y2 = 50 + Math.sin(rad) * 50;
+  const x1 = 100 - x2;
+  const y1 = 100 - y2;
+  return { x1: `${x1.toFixed(1)}%`, y1: `${y1.toFixed(1)}%`, x2: `${x2.toFixed(1)}%`, y2: `${y2.toFixed(1)}%` };
+}
+
 export function TemplateThumbnail({
   doc,
   className = "w-full h-full",
@@ -9,7 +18,9 @@ export function TemplateThumbnail({
   doc: TemplateDocument;
   className?: string;
 }) {
-  const { width, height, background } = doc.canvas;
+  const { width, height, background, gradient } = doc.canvas;
+  const bgGradId = `bg-grad-${doc.id}`;
+  const bgCoords = angleToCoords(gradient?.angle ?? 135);
 
   return (
     <svg
@@ -18,22 +29,46 @@ export function TemplateThumbnail({
       preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
     >
-      <rect x={0} y={0} width={width} height={height} fill={background} />
+      {gradient && (
+        <defs>
+          <linearGradient id={bgGradId} x1={bgCoords.x1} y1={bgCoords.y1} x2={bgCoords.x2} y2={bgCoords.y2}>
+            <stop offset="0%" stopColor={gradient.from} />
+            <stop offset="100%" stopColor={gradient.to} />
+          </linearGradient>
+        </defs>
+      )}
+      <rect x={0} y={0} width={width} height={height} fill={gradient ? `url(#${bgGradId})` : background} />
       {doc.layers.map((layer) => {
         if (layer.type === "rect") {
+          const gradId = `rgrad-${doc.id}-${layer.id}`;
+          const coords = angleToCoords(layer.gradient?.angle ?? 180);
           return (
-            <rect
-              key={layer.id}
-              x={layer.x}
-              y={layer.y}
-              width={layer.width}
-              height={layer.height}
-              rx={layer.cornerRadius ?? 0}
-              fill={layer.fill}
-              stroke={layer.stroke}
-              strokeWidth={layer.strokeWidth ?? 0}
-              opacity={layer.opacity ?? 1}
-            />
+            <g key={layer.id}>
+              {layer.gradient && (
+                <defs>
+                  <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
+                    <stop offset="0%" stopColor={layer.gradient.from} />
+                    <stop offset="100%" stopColor={layer.gradient.to} />
+                  </linearGradient>
+                </defs>
+              )}
+              <rect
+                x={layer.x}
+                y={layer.y}
+                width={layer.width}
+                height={layer.height}
+                rx={layer.cornerRadius ?? 0}
+                fill={layer.gradient ? `url(#${gradId})` : layer.fill}
+                stroke={layer.stroke}
+                strokeWidth={layer.strokeWidth ?? 0}
+                opacity={layer.opacity ?? 1}
+                style={
+                  layer.shadowColor
+                    ? { filter: `drop-shadow(0px ${layer.shadowOffsetY ?? 4}px ${Math.round((layer.shadowBlur ?? 12) / 2)}px ${layer.shadowColor})` }
+                    : undefined
+                }
+              />
+            </g>
           );
         }
 
@@ -54,6 +89,7 @@ export function TemplateThumbnail({
 
         if (layer.type === "image-slot") {
           const clipId = `clip-${doc.id}-${layer.id}`;
+          const showFallbackRect = !(layer.transparentBg && layer.src);
           return (
             <g key={layer.id}>
               <defs>
@@ -67,14 +103,16 @@ export function TemplateThumbnail({
                   />
                 </clipPath>
               </defs>
-              <rect
-                x={layer.x}
-                y={layer.y}
-                width={layer.width}
-                height={layer.height}
-                rx={layer.cornerRadius ?? 0}
-                fill="#f2efe9"
-              />
+              {showFallbackRect && (
+                <rect
+                  x={layer.x}
+                  y={layer.y}
+                  width={layer.width}
+                  height={layer.height}
+                  rx={layer.cornerRadius ?? 0}
+                  fill="#f2efe9"
+                />
+              )}
               {layer.src && (
                 <image
                   href={layer.src}

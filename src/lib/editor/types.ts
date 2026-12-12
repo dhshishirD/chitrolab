@@ -12,14 +12,24 @@ export interface BaseLayer {
   bindingKey?: string;
 }
 
+export interface GradientFill {
+  from: string;
+  to: string;
+  angle?: number;
+}
+
 export interface RectLayer extends BaseLayer {
   type: "rect";
   width: number;
   height: number;
   fill: string;
+  gradient?: GradientFill;
   stroke?: string;
   strokeWidth?: number;
   cornerRadius?: number;
+  shadowColor?: string;
+  shadowBlur?: number;
+  shadowOffsetY?: number;
 }
 
 export interface CircleLayer extends BaseLayer {
@@ -42,6 +52,7 @@ export interface TextLayer extends BaseLayer {
   strokeWidth?: number;
   shadowColor?: string;
   shadowBlur?: number;
+  shadowOffsetY?: number;
   backgroundColor?: string;
   backgroundPadding?: number;
   align?: "left" | "center" | "right";
@@ -54,6 +65,7 @@ export interface ImageSlotLayer extends BaseLayer {
   height: number;
   fit: "cover" | "contain";
   cornerRadius?: number;
+  transparentBg?: boolean;
   placeholderLabel: LocalizedText;
   src?: string;
   stroke?: string;
@@ -84,6 +96,7 @@ export interface TemplateDocument {
     width: number;
     height: number;
     background: string;
+    gradient?: GradientFill;
   };
   safety: {
     requiresDisclaimer: boolean;

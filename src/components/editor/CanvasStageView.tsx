@@ -128,13 +128,15 @@ function ImageSlotNode({
           ctx.closePath();
         }}
       >
-        <Rect
-          x={0}
-          y={0}
-          width={layer.width}
-          height={layer.height}
-          fill={img ? "#18181b" : "#f3f1ec"}
-        />
+        {!(img && layer.transparentBg) && (
+          <Rect
+            x={0}
+            y={0}
+            width={layer.width}
+            height={layer.height}
+            fill={img ? "#18181b" : "#f3f1ec"}
+          />
+        )}
         {img ? (
           <KonvaImage
             image={img}
@@ -348,18 +350,57 @@ export function CanvasStageView({
         >
           <Layer>
             {/* Background */}
-            <Rect
-              name="canvas-bg"
-              x={0}
-              y={0}
-              width={doc.canvas.width}
-              height={doc.canvas.height}
-              fill={doc.canvas.background}
-            />
+            {(() => {
+              const g = doc.canvas.gradient;
+              if (!g) {
+                return (
+                  <Rect
+                    name="canvas-bg"
+                    x={0}
+                    y={0}
+                    width={doc.canvas.width}
+                    height={doc.canvas.height}
+                    fill={doc.canvas.background}
+                  />
+                );
+              }
+              const rad = (((g.angle ?? 135) - 90) * Math.PI) / 180;
+              const cx = doc.canvas.width / 2;
+              const cy = doc.canvas.height / 2;
+              const dx = Math.cos(rad) * (doc.canvas.width / 2);
+              const dy = Math.sin(rad) * (doc.canvas.height / 2);
+              return (
+                <Rect
+                  name="canvas-bg"
+                  x={0}
+                  y={0}
+                  width={doc.canvas.width}
+                  height={doc.canvas.height}
+                  fillLinearGradientStartPoint={{ x: cx - dx, y: cy - dy }}
+                  fillLinearGradientEndPoint={{ x: cx + dx, y: cy + dy }}
+                  fillLinearGradientColorStops={[0, g.from, 1, g.to]}
+                />
+              );
+            })()}
 
             {/* Dynamic Layers */}
             {doc.layers.map((layer) => {
               if (layer.type === "rect") {
+                const g = layer.gradient;
+                const gradProps = g
+                  ? (() => {
+                      const rad = (((g.angle ?? 180) - 90) * Math.PI) / 180;
+                      const cx = layer.width / 2;
+                      const cy = layer.height / 2;
+                      const dx = Math.cos(rad) * (layer.width / 2);
+                      const dy = Math.sin(rad) * (layer.height / 2);
+                      return {
+                        fillLinearGradientStartPoint: { x: cx - dx, y: cy - dy },
+                        fillLinearGradientEndPoint: { x: cx + dx, y: cy + dy },
+                        fillLinearGradientColorStops: [0, g.from, 1, g.to],
+                      };
+                    })()
+                  : { fill: layer.fill };
                 return (
                   <Rect
                     key={layer.id}
@@ -368,10 +409,14 @@ export function CanvasStageView({
                     y={layer.y}
                     width={layer.width}
                     height={layer.height}
-                    fill={layer.fill}
+                    {...gradProps}
                     stroke={layer.stroke}
                     strokeWidth={layer.strokeWidth}
                     cornerRadius={layer.cornerRadius ?? 0}
+                    shadowColor={layer.shadowColor}
+                    shadowBlur={layer.shadowBlur ?? 0}
+                    shadowOffsetY={layer.shadowOffsetY ?? 0}
+                    shadowOpacity={layer.shadowColor ? 0.45 : 0}
                     rotation={layer.rotation ?? 0}
                     opacity={layer.opacity ?? 1}
                     draggable={!layer.locked}
