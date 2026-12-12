@@ -1,0 +1,105 @@
+import type { LocalizedText } from "@/i18n/types";
+
+export type CanvasCategory = "photocard" | "meme";
+
+export interface BaseLayer {
+  id: string;
+  x: number;
+  y: number;
+  rotation?: number;
+  opacity?: number;
+  locked?: boolean;
+  bindingKey?: string;
+}
+
+export interface RectLayer extends BaseLayer {
+  type: "rect";
+  width: number;
+  height: number;
+  fill: string;
+  stroke?: string;
+  strokeWidth?: number;
+  cornerRadius?: number;
+}
+
+export interface CircleLayer extends BaseLayer {
+  type: "circle";
+  radius: number;
+  fill: string;
+  stroke?: string;
+  strokeWidth?: number;
+}
+
+export interface TextLayer extends BaseLayer {
+  type: "text";
+  width: number;
+  text: string;
+  fontFamily: string;
+  fontSize: number;
+  fontWeight?: 400 | 500 | 600 | 700 | 800;
+  fill: string;
+  stroke?: string;
+  strokeWidth?: number;
+  shadowColor?: string;
+  shadowBlur?: number;
+  backgroundColor?: string;
+  backgroundPadding?: number;
+  align?: "left" | "center" | "right";
+  lineHeight?: number;
+}
+
+export interface ImageSlotLayer extends BaseLayer {
+  type: "image-slot";
+  width: number;
+  height: number;
+  fit: "cover" | "contain";
+  cornerRadius?: number;
+  placeholderLabel: LocalizedText;
+  src?: string;
+  stroke?: string;
+  strokeWidth?: number;
+}
+
+export interface StickerLayer extends BaseLayer {
+  type: "sticker";
+  text: string;
+  fontSize: number;
+}
+
+export type CanvasLayer =
+  | RectLayer
+  | CircleLayer
+  | TextLayer
+  | ImageSlotLayer
+  | StickerLayer;
+
+export interface TemplateDocument {
+  id: string;
+  version: 1;
+  category: CanvasCategory;
+  subcategory: string;
+  tags: string[];
+  name: LocalizedText;
+  canvas: {
+    width: number;
+    height: number;
+    background: string;
+  };
+  safety: {
+    requiresDisclaimer: boolean;
+    allowSatireBadge: boolean;
+    defaultSatireBadge: boolean;
+  };
+  layers: CanvasLayer[];
+}
+
+export interface LocalProjectDraft {
+  id: string;
+  toolId: string;
+  templateId: string;
+  title: string;
+  updatedAt: number;
+  thumbnailDataUrl: string;
+  document: TemplateDocument;
+  syncStatus?: "local" | "synced";
+}

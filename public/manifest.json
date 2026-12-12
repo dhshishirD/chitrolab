@@ -1,0 +1,17 @@
+{
+  "name": "ChitroLab — চিত্রল্যাব",
+  "short_name": "চিত্রল্যাব",
+  "description": "সবার জন্য, সব ফ্রি বাংলা ডিজাইন ও ইউটিলিটি প্ল্যাটফর্ম — ওয়াটারমার্ক নেই, প্রো লক নেই।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0F766E",
+  "lang": "bn-BD",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

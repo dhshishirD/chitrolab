@@ -1,0 +1,544 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type Konva from "konva";
+import {
+  Circle,
+  Group,
+  Image as KonvaImage,
+  Layer,
+  Rect,
+  Stage,
+  Text,
+  Transformer,
+} from "react-konva";
+import type {
+  CanvasLayer,
+  ImageSlotLayer,
+  TemplateDocument,
+  TextLayer,
+} from "@/lib/editor/types";
+import type { Locale } from "@/i18n/types";
+
+interface CanvasStageViewProps {
+  doc: TemplateDocument;
+  locale: Locale;
+  selectedId: string | null;
+  satireBadge: boolean;
+  stageRef: React.RefObject<Konva.Stage | null>;
+  onSelect: (id: string | null) => void;
+  onUpdateLayer: (id: string, patch: Partial<CanvasLayer>) => void;
+  onSlotUploadRequest: (slotId: string) => void;
+}
+
+function useLoadedImage(src?: string): HTMLImageElement | null {
+  const [img, setImg] = useState<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    if (!src) {
+      setImg(null);
+      return;
+    }
+    let active = true;
+    const image = new window.Image();
+    image.crossOrigin = "anonymous";
+    image.onload = () => {
+      if (active) setImg(image);
+    };
+    image.onerror = () => {
+      if (active) setImg(null);
+    };
+    image.src = src;
+    return () => {
+      active = false;
+    };
+  }, [src]);
+
+  return img;
+}
+
+function ImageSlotNode({
+  layer,
+  locale,
+  onSelect,
+  onChange,
+  onRequestUpload,
+}: {
+  layer: ImageSlotLayer;
+  locale: Locale;
+  onSelect: () => void;
+  onChange: (patch: Partial<ImageSlotLayer>) => void;
+  onRequestUpload: () => void;
+}) {
+  const img = useLoadedImage(layer.src);
+  const radius = layer.cornerRadius ?? 0;
+
+  let drawX = 0;
+  let drawY = 0;
+  let drawW = layer.width;
+  let drawH = layer.height;
+
+  if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+    const scale =
+      layer.fit === "cover"
+        ? Math.max(layer.width / img.naturalWidth, layer.height / img.naturalHeight)
+        : Math.min(layer.width / img.naturalWidth, layer.height / img.naturalHeight);
+    drawW = img.naturalWidth * scale;
+    drawH = img.naturalHeight * scale;
+    drawX = (layer.width - drawW) / 2;
+    drawY = (layer.height - drawH) / 2;
+  }
+
+  return (
+    <Group
+      id={layer.id}
+      x={layer.x}
+      y={layer.y}
+      width={layer.width}
+      height={layer.height}
+      rotation={layer.rotation ?? 0}
+      opacity={layer.opacity ?? 1}
+      draggable={!layer.locked}
+      onClick={onSelect}
+      onTap={onSelect}
+      onDblClick={onRequestUpload}
+      onDblTap={onRequestUpload}
+      onDragEnd={(e) => {
+        onChange({ x: Math.round(e.target.x()), y: Math.round(e.target.y()) });
+      }}
+      onTransformEnd={(e) => {
+        const node = e.target;
+        const scaleX = node.scaleX();
+        const scaleY = node.scaleY();
+        node.scaleX(1);
+        node.scaleY(1);
+        onChange({
+          x: Math.round(node.x()),
+          y: Math.round(node.y()),
+          width: Math.max(40, Math.round(layer.width * scaleX)),
+          height: Math.max(40, Math.round(layer.height * scaleY)),
+          rotation: Math.round(node.rotation()),
+        });
+      }}
+    >
+      <Group
+        clipFunc={(ctx) => {
+          ctx.beginPath();
+          ctx.roundRect(0, 0, layer.width, layer.height, radius);
+          ctx.closePath();
+        }}
+      >
+        <Rect
+          x={0}
+          y={0}
+          width={layer.width}
+          height={layer.height}
+          fill={img ? "#18181b" : "#f3f1ec"}
+        />
+        {img ? (
+          <KonvaImage
+            image={img}
+            x={drawX}
+            y={drawY}
+            width={drawW}
+            height={drawH}
+          />
+        ) : (
+          <>
+            <Rect
+              x={8}
+              y={8}
+              width={Math.max(10, layer.width - 16)}
+              height={Math.max(10, layer.height - 16)}
+              stroke="#a8a29e"
+              strokeWidth={3}
+              dash={[14, 10]}
+              cornerRadius={Math.max(0, radius - 4)}
+            />
+            <Text
+              x={16}
+              y={layer.height / 2 - 26}
+              width={Math.max(40, layer.width - 32)}
+              text={`📷 ${layer.placeholderLabel[locale]}\n${
+                locale === "bn" ? "(ডাবল-ট্যাপ বা নিচে ছবি বাটনে ক্লিক করুন)" : "(Double-tap or click Upload below)"
+              }`}
+              fontFamily="Hind Siliguri"
+              fontSize={Math.max(18, Math.min(28, Math.round(layer.width * 0.045)))}
+              fill="#52525b"
+              align="center"
+              lineHeight={1.4}
+            />
+          </>
+        )}
+      </Group>
+      {layer.stroke && (layer.strokeWidth ?? 0) > 0 && (
+        <Rect
+          x={0}
+          y={0}
+          width={layer.width}
+          height={layer.height}
+          stroke={layer.stroke}
+          strokeWidth={layer.strokeWidth}
+          cornerRadius={radius}
+          listening={false}
+        />
+      )}
+    </Group>
+  );
+}
+
+function TextLayerNode({
+  layer,
+  onSelect,
+  onChange,
+}: {
+  layer: TextLayer;
+  onSelect: () => void;
+  onChange: (patch: Partial<TextLayer>) => void;
+}) {
+  const pad = layer.backgroundPadding ?? 14;
+  const lineCount = Math.max(1, layer.text.split("\n").length);
+  const estHeight = Math.max(
+    layer.fontSize * (layer.lineHeight ?? 1.25) * lineCount + pad * 2,
+    layer.fontSize + pad * 2
+  );
+
+  return (
+    <Group
+      id={layer.id}
+      x={layer.x}
+      y={layer.y}
+      rotation={layer.rotation ?? 0}
+      opacity={layer.opacity ?? 1}
+      draggable={!layer.locked}
+      onClick={onSelect}
+      onTap={onSelect}
+      onDragEnd={(e) => {
+        onChange({ x: Math.round(e.target.x()), y: Math.round(e.target.y()) });
+      }}
+      onTransformEnd={(e) => {
+        const node = e.target;
+        const scaleX = node.scaleX();
+        node.scaleX(1);
+        node.scaleY(1);
+        onChange({
+          x: Math.round(node.x()),
+          y: Math.round(node.y()),
+          width: Math.max(80, Math.round(layer.width * scaleX)),
+          rotation: Math.round(node.rotation()),
+        });
+      }}
+    >
+      {layer.backgroundColor && (
+        <Rect
+          x={-pad / 2}
+          y={-pad / 2}
+          width={layer.width + pad}
+          height={estHeight}
+          fill={layer.backgroundColor}
+          cornerRadius={12}
+        />
+      )}
+      <Text
+        x={0}
+        y={0}
+        width={layer.width}
+        text={layer.text}
+        fontFamily={layer.fontFamily}
+        fontSize={layer.fontSize}
+        fontStyle={String(layer.fontWeight ?? 700)}
+        fill={layer.fill}
+        stroke={layer.stroke}
+        strokeWidth={layer.strokeWidth ?? 0}
+        fillAfterStrokeEnabled={true}
+        shadowColor={layer.shadowColor}
+        shadowBlur={layer.shadowBlur ?? 0}
+        shadowOpacity={layer.shadowColor ? 0.65 : 0}
+        align={layer.align ?? "left"}
+        lineHeight={layer.lineHeight ?? 1.28}
+        wrap="word"
+        letterSpacing={0}
+      />
+    </Group>
+  );
+}
+
+export function CanvasStageView({
+  doc,
+  locale,
+  selectedId,
+  satireBadge,
+  stageRef,
+  onSelect,
+  onUpdateLayer,
+  onSlotUploadRequest,
+}: CanvasStageViewProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const trRef = useRef<Konva.Transformer>(null);
+  const [stageScale, setStageScale] = useState(0.42);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    function recalc() {
+      if (!el) return;
+      const availW = Math.max(240, el.clientWidth - 40);
+      const maxPreviewH = 540;
+      const scaleW = availW / doc.canvas.width;
+      const scaleH = maxPreviewH / doc.canvas.height;
+      setStageScale(Math.min(scaleW, scaleH, 1));
+    }
+
+    recalc();
+    const ro = new ResizeObserver(recalc);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [doc.canvas.width, doc.canvas.height]);
+
+  useEffect(() => {
+    const tr = trRef.current;
+    const stage = stageRef.current;
+    if (!tr || !stage) return;
+
+    if (!selectedId) {
+      tr.nodes([]);
+      tr.getLayer()?.batchDraw();
+      return;
+    }
+
+    const node = stage.findOne(`#${selectedId}`);
+    const layerMeta = doc.layers.find((l) => l.id === selectedId);
+    if (node && !layerMeta?.locked) {
+      tr.nodes([node]);
+    } else {
+      tr.nodes([]);
+    }
+    tr.getLayer()?.batchDraw();
+  }, [selectedId, doc.layers, stageRef]);
+
+  const displayW = Math.round(doc.canvas.width * stageScale);
+  const displayH = Math.round(doc.canvas.height * stageScale);
+
+  return (
+    <div
+      ref={containerRef}
+      className="w-full flex items-center justify-center bg-[#f3f1ec] border border-[#e7e5e0] rounded-2xl p-2 sm:p-4 overflow-hidden"
+    >
+      <div
+        className="shadow-md rounded-lg overflow-hidden bg-white"
+        style={{ width: displayW, height: displayH }}
+      >
+        <Stage
+          ref={stageRef}
+          width={displayW}
+          height={displayH}
+          scaleX={stageScale}
+          scaleY={stageScale}
+          onMouseDown={(e) => {
+            if (e.target === e.target.getStage() || e.target.name() === "canvas-bg") {
+              onSelect(null);
+            }
+          }}
+          onTouchStart={(e) => {
+            if (e.target === e.target.getStage() || e.target.name() === "canvas-bg") {
+              onSelect(null);
+            }
+          }}
+        >
+          <Layer>
+            {/* Background */}
+            <Rect
+              name="canvas-bg"
+              x={0}
+              y={0}
+              width={doc.canvas.width}
+              height={doc.canvas.height}
+              fill={doc.canvas.background}
+            />
+
+            {/* Dynamic Layers */}
+            {doc.layers.map((layer) => {
+              if (layer.type === "rect") {
+                return (
+                  <Rect
+                    key={layer.id}
+                    id={layer.id}
+                    x={layer.x}
+                    y={layer.y}
+                    width={layer.width}
+                    height={layer.height}
+                    fill={layer.fill}
+                    stroke={layer.stroke}
+                    strokeWidth={layer.strokeWidth}
+                    cornerRadius={layer.cornerRadius ?? 0}
+                    rotation={layer.rotation ?? 0}
+                    opacity={layer.opacity ?? 1}
+                    draggable={!layer.locked}
+                    onClick={() => onSelect(layer.id)}
+                    onTap={() => onSelect(layer.id)}
+                    onDragEnd={(e) =>
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(e.target.x()),
+                        y: Math.round(e.target.y()),
+                      })
+                    }
+                    onTransformEnd={(e) => {
+                      const n = e.target;
+                      const sx = n.scaleX();
+                      const sy = n.scaleY();
+                      n.scaleX(1);
+                      n.scaleY(1);
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(n.x()),
+                        y: Math.round(n.y()),
+                        width: Math.max(12, Math.round(layer.width * sx)),
+                        height: Math.max(12, Math.round(layer.height * sy)),
+                        rotation: Math.round(n.rotation()),
+                      });
+                    }}
+                  />
+                );
+              }
+
+              if (layer.type === "circle") {
+                return (
+                  <Circle
+                    key={layer.id}
+                    id={layer.id}
+                    x={layer.x}
+                    y={layer.y}
+                    radius={layer.radius}
+                    fill={layer.fill}
+                    stroke={layer.stroke}
+                    strokeWidth={layer.strokeWidth}
+                    opacity={layer.opacity ?? 1}
+                    draggable={!layer.locked}
+                    onClick={() => onSelect(layer.id)}
+                    onTap={() => onSelect(layer.id)}
+                    onDragEnd={(e) =>
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(e.target.x()),
+                        y: Math.round(e.target.y()),
+                      })
+                    }
+                    onTransformEnd={(e) => {
+                      const n = e.target;
+                      const sx = n.scaleX();
+                      n.scaleX(1);
+                      n.scaleY(1);
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(n.x()),
+                        y: Math.round(n.y()),
+                        radius: Math.max(10, Math.round(layer.radius * sx)),
+                      });
+                    }}
+                  />
+                );
+              }
+
+              if (layer.type === "image-slot") {
+                return (
+                  <ImageSlotNode
+                    key={layer.id}
+                    layer={layer}
+                    locale={locale}
+                    onSelect={() => onSelect(layer.id)}
+                    onChange={(patch) => onUpdateLayer(layer.id, patch)}
+                    onRequestUpload={() => onSlotUploadRequest(layer.id)}
+                  />
+                );
+              }
+
+              if (layer.type === "text") {
+                return (
+                  <TextLayerNode
+                    key={layer.id}
+                    layer={layer}
+                    onSelect={() => onSelect(layer.id)}
+                    onChange={(patch) => onUpdateLayer(layer.id, patch)}
+                  />
+                );
+              }
+
+              if (layer.type === "sticker") {
+                return (
+                  <Text
+                    key={layer.id}
+                    id={layer.id}
+                    x={layer.x}
+                    y={layer.y}
+                    text={layer.text}
+                    fontSize={layer.fontSize}
+                    rotation={layer.rotation ?? 0}
+                    draggable={!layer.locked}
+                    onClick={() => onSelect(layer.id)}
+                    onTap={() => onSelect(layer.id)}
+                    onDragEnd={(e) =>
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(e.target.x()),
+                        y: Math.round(e.target.y()),
+                      })
+                    }
+                    onTransformEnd={(e) => {
+                      const n = e.target;
+                      const sx = n.scaleX();
+                      n.scaleX(1);
+                      n.scaleY(1);
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(n.x()),
+                        y: Math.round(n.y()),
+                        fontSize: Math.max(24, Math.round(layer.fontSize * sx)),
+                        rotation: Math.round(n.rotation()),
+                      });
+                    }}
+                  />
+                );
+              }
+
+              return null;
+            })}
+
+            {/* Optional Responsible-Use Satire / Sample Badge */}
+            {satireBadge && (
+              <Group x={24} y={24} listening={false}>
+                <Rect
+                  x={0}
+                  y={0}
+                  width={220}
+                  height={44}
+                  fill="rgba(24,24,27,0.82)"
+                  cornerRadius={22}
+                />
+                <Text
+                  x={0}
+                  y={10}
+                  width={220}
+                  text={locale === "bn" ? "ব্যঙ্গ / নমুনা" : "SATIRE / SAMPLE"}
+                  fontFamily="Hind Siliguri"
+                  fontSize={22}
+                  fontStyle="700"
+                  fill="#fef08a"
+                  align="center"
+                />
+              </Group>
+            )}
+
+            <Transformer
+              ref={trRef}
+              rotateEnabled={true}
+              anchorSize={10}
+              borderStroke="#0f766e"
+              anchorStroke="#0f766e"
+              anchorFill="#ffffff"
+              boundBoxFunc={(oldBox, newBox) => {
+                if (newBox.width < 24 || newBox.height < 24) return oldBox;
+                return newBox;
+              }}
+            />
+          </Layer>
+        </Stage>
+      </div>
+    </div>
+  );
+}

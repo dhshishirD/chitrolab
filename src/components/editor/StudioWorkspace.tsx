@@ -1,0 +1,982 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type Konva from "konva";
+import {
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  ArrowDown,
+  ArrowUp,
+  Copy,
+  Download,
+  FolderOpen,
+  ImagePlus,
+  Redo2,
+  Smile,
+  Square,
+  Trash2,
+  Type,
+  Undo2,
+} from "lucide-react";
+import { BANGLA_FONTS } from "@/config/fonts";
+import { toBanglaDigits, type Locale } from "@/i18n/types";
+import { ensureCanvasFontsStylesheet, ensureFontsLoaded } from "@/lib/editor/fonts-loader";
+import type {
+  CanvasLayer,
+  ImageSlotLayer,
+  LocalProjectDraft,
+  TemplateDocument,
+  TextLayer,
+} from "@/lib/editor/types";
+import { deleteDraft, listDrafts, saveDraft } from "@/lib/storage/drafts";
+import { recordToolUsage } from "@/lib/storage/recent";
+
+const CanvasStageView = dynamic(
+  () => import("./CanvasStageView").then((m) => m.CanvasStageView),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="w-full h-[420px] bg-[#f3f1ec] rounded-2xl animate-pulse flex items-center justify-center text-sm text-[#71717a]">
+        ক্যানভাস লোড হচ্ছে...
+      </div>
+    ),
+  }
+);
+
+const STICKER_SET = ["😂", "🔥", "😭", "🫡", "💯", "❤️", "👀", "⚡", "🎉", "👏", "🤔", "🇧🇩"];
+
+const SIZE_PRESETS = [
+  { id: "sq", label: "1080×1080 (Square)", w: 1080, h: 1080 },
+  { id: "port", label: "1080×1350 (FB/IG)", w: 1080, h: 1350 },
+  { id: "wide", label: "1200×675 (News/YT)", w: 1200, h: 675 },
+];
+
+interface StudioWorkspaceProps {
+  toolId: string;
+  toolSlug: string;
+  locale: Locale;
+  templates: TemplateDocument[];
+  subcategories: Array<{ id: string; label: { bn: string; en: string } }>;
+}
+
+function cloneDoc(doc: TemplateDocument): TemplateDocument {
+  return JSON.parse(JSON.stringify(doc)) as TemplateDocument;
+}
+
+export function StudioWorkspace({
+  toolId,
+  toolSlug,
+  locale,
+  templates,
+  subcategories,
+}: StudioWorkspaceProps) {
+  const isBn = locale === "bn";
+  const stageRef = useRef<Konva.Stage | null>(null);
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const pendingSlotIdRef = useRef<string | null>(null);
+
+  const [activeSubcat, setActiveSubcat] = useState<string>("all");
+  const [doc, setDoc] = useState<TemplateDocument>(() => cloneDoc(templates[0]));
+  const [history, setHistory] = useState<TemplateDocument[]>([]);
+  const [redoStack, setRedoStack] = useState<TemplateDocument[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [satireBadge, setSatireBadge] = useState<boolean>(
+    templates[0]?.safety.defaultSatireBadge ?? false
+  );
+  const [showStickers, setShowStickers] = useState(false);
+  const [showDrafts, setShowDrafts] = useState(false);
+  const [drafts, setDrafts] = useState<LocalProjectDraft[]>([]);
+  const [draftId, setDraftId] = useState<string>(() => `draft-${toolId}-${Date.now()}`);
+  const [saveNotice, setSaveNotice] = useState<string>("");
+  const [exporting, setExporting] = useState(false);
+
+  // Load canvas fonts stylesheet & existing IndexedDB drafts on mount
+  useEffect(() => {
+    ensureCanvasFontsStylesheet();
+    listDrafts(toolId).then(setDrafts);
+  }, [toolId]);
+
+  const filteredTemplates = useMemo(() => {
+    if (activeSubcat === "all") return templates;
+    return templates.filter((t) => t.subcategory === activeSubcat);
+  }, [templates, activeSubcat]);
+
+  const selectedLayer = useMemo(
+    () => doc.layers.find((l) => l.id === selectedId) ?? null,
+    [doc.layers, selectedId]
+  );
+
+  // Push history helper
+  const commitDoc = useCallback((nextDoc: TemplateDocument) => {
+    setHistory((prev) => [...prev.slice(-24), doc]);
+    setRedoStack([]);
+    setDoc(nextDoc);
+  }, [doc]);
+
+  // Debounced IndexedDB auto-save
+  useEffect(() => {
+    const timer = setTimeout(async () => {
+      const stage = stageRef.current;
+      let thumb = "";
+      try {
+        if (stage) {
+          thumb = stage.toDataURL({ pixelRatio: 0.25, mimeType: "image/jpeg", quality: 0.65 });
+        }
+      } catch {
+        // Ignore cross-origin or unmounted stage
+      }
+
+      const firstText = doc.layers.find((l): l is TextLayer => l.type === "text")?.text;
+      await saveDraft({
+        id: draftId,
+        toolId,
+        templateId: doc.id,
+        title: (firstText || doc.name[locale]).slice(0, 42),
+        updatedAt: Date.now(),
+        thumbnailDataUrl: thumb,
+        document: doc,
+        syncStatus: "local",
+      });
+      setSaveNotice(isBn ? "অটো-সেভ হয়েছে" : "Auto-saved");
+      listDrafts(toolId).then(setDrafts);
+    }, 1200);
+
+    return () => clearTimeout(timer);
+  }, [doc, draftId, toolId, locale, isBn]);
+
+  function selectTemplate(tpl: TemplateDocument) {
+    setSelectedId(null);
+    setHistory([]);
+    setRedoStack([]);
+    setDoc(cloneDoc(tpl));
+    setSatireBadge(tpl.safety.defaultSatireBadge);
+    setDraftId(`draft-${toolId}-${Date.now()}`);
+  }
+
+  function handleUndo() {
+    if (history.length === 0) return;
+    const prev = history[history.length - 1];
+    setHistory((h) => h.slice(0, -1));
+    setRedoStack((r) => [...r, doc]);
+    setDoc(prev);
+    setSelectedId(null);
+  }
+
+  function handleRedo() {
+    if (redoStack.length === 0) return;
+    const next = redoStack[redoStack.length - 1];
+    setRedoStack((r) => r.slice(0, -1));
+    setHistory((h) => [...h, doc]);
+    setDoc(next);
+    setSelectedId(null);
+  }
+
+  function updateLayer(id: string, patch: Partial<CanvasLayer>) {
+    const next = cloneDoc(doc);
+    const idx = next.layers.findIndex((l) => l.id === id);
+    if (idx === -1) return;
+    next.layers[idx] = { ...next.layers[idx], ...patch } as CanvasLayer;
+    commitDoc(next);
+  }
+
+  function addTextLayer() {
+    const id = `txt-${Date.now()}`;
+    const newLayer: TextLayer = {
+      id,
+      type: "text",
+      x: Math.round(doc.canvas.width * 0.1),
+      y: Math.round(doc.canvas.height * 0.42),
+      width: Math.round(doc.canvas.width * 0.8),
+      text: isBn ? "এখানে বাংলা টেক্সট লিখুন" : "Edit your text here",
+      fontFamily: "Hind Siliguri",
+      fontSize: 54,
+      fontWeight: 700,
+      fill: "#ffffff",
+      stroke: "#000000",
+      strokeWidth: 4,
+      align: "center",
+      lineHeight: 1.25,
+    };
+    const next = cloneDoc(doc);
+    next.layers.push(newLayer);
+    commitDoc(next);
+    setSelectedId(id);
+  }
+
+  function addShapeLayer() {
+    const id = `rect-${Date.now()}`;
+    const next = cloneDoc(doc);
+    next.layers.push({
+      id,
+      type: "rect",
+      x: Math.round(doc.canvas.width * 0.25),
+      y: Math.round(doc.canvas.height * 0.35),
+      width: 360,
+      height: 140,
+      fill: "#0f766e",
+      cornerRadius: 18,
+    });
+    commitDoc(next);
+    setSelectedId(id);
+  }
+
+  function addSticker(emoji: string) {
+    const id = `stk-${Date.now()}`;
+    const next = cloneDoc(doc);
+    next.layers.push({
+      id,
+      type: "sticker",
+      x: Math.round(doc.canvas.width * 0.42),
+      y: Math.round(doc.canvas.height * 0.4),
+      text: emoji,
+      fontSize: 120,
+    });
+    commitDoc(next);
+    setSelectedId(id);
+    setShowStickers(false);
+  }
+
+  function requestPhotoUpload(targetSlotId: string | null) {
+    pendingSlotIdRef.current = targetSlotId;
+    uploadInputRef.current?.click();
+  }
+
+  function handlePhotoFile(file: File | undefined) {
+    if (!file || !file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      if (!dataUrl) return;
+
+      const targetId = pendingSlotIdRef.current;
+      const next = cloneDoc(doc);
+
+      if (targetId) {
+        const slot = next.layers.find((l) => l.id === targetId && l.type === "image-slot") as
+          | ImageSlotLayer
+          | undefined;
+        if (slot) {
+          slot.src = dataUrl;
+          commitDoc(next);
+          setSelectedId(slot.id);
+          return;
+        }
+      }
+
+      // If no specific slot targeted, check if template has an empty image-slot first
+      const emptySlot = next.layers.find(
+        (l): l is ImageSlotLayer => l.type === "image-slot" && !l.src
+      );
+      if (emptySlot) {
+        emptySlot.src = dataUrl;
+        commitDoc(next);
+        setSelectedId(emptySlot.id);
+        return;
+      }
+
+      // Otherwise add a new free image-slot layer
+      const id = `img-${Date.now()}`;
+      next.layers.push({
+        id,
+        type: "image-slot",
+        x: Math.round(doc.canvas.width * 0.15),
+        y: Math.round(doc.canvas.height * 0.2),
+        width: Math.round(doc.canvas.width * 0.7),
+        height: Math.round(doc.canvas.height * 0.5),
+        fit: "cover",
+        cornerRadius: 12,
+        placeholderLabel: { bn: "ছবি", en: "Photo" },
+        src: dataUrl,
+      });
+      commitDoc(next);
+      setSelectedId(id);
+    };
+    reader.readAsDataURL(file);
+    if (uploadInputRef.current) uploadInputRef.current.value = "";
+  }
+
+  function moveLayer(id: string, dir: 1 | -1) {
+    const idx = doc.layers.findIndex((l) => l.id === id);
+    if (idx === -1) return;
+    const targetIdx = idx + dir;
+    if (targetIdx < 0 || targetIdx >= doc.layers.length) return;
+    const next = cloneDoc(doc);
+    const [item] = next.layers.splice(idx, 1);
+    next.layers.splice(targetIdx, 0, item);
+    commitDoc(next);
+  }
+
+  function duplicateLayer(id: string) {
+    const found = doc.layers.find((l) => l.id === id);
+    if (!found) return;
+    const copy = JSON.parse(JSON.stringify(found)) as CanvasLayer;
+    copy.id = `${found.type}-${Date.now()}`;
+    copy.x += 24;
+    copy.y += 24;
+    const next = cloneDoc(doc);
+    next.layers.push(copy);
+    commitDoc(next);
+    setSelectedId(copy.id);
+  }
+
+  function deleteLayer(id: string) {
+    const next = cloneDoc(doc);
+    next.layers = next.layers.filter((l) => l.id !== id);
+    commitDoc(next);
+    setSelectedId(null);
+  }
+
+  async function exportCanvas(format: "png" | "jpeg", requestedScale: 1 | 2 | 3) {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    setExporting(true);
+    setSelectedId(null);
+
+    try {
+      // Wait for all Bangla OFL fonts used in layers to finish loading
+      const usedFonts = doc.layers
+        .filter((l): l is TextLayer => l.type === "text")
+        .map((l) => l.fontFamily);
+      await ensureFontsLoaded(usedFonts);
+
+      // Give React/Konva 1 frame to hide Transformer handles
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+
+      // Mobile memory safety clamp (max 16M pixels / 4096px)
+      const deviceMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+      const maxDim = deviceMem <= 2 ? 2160 : 3840;
+      const maxScaleByDim = Math.min(
+        maxDim / doc.canvas.width,
+        maxDim / doc.canvas.height
+      );
+      const safeScale = Math.max(1, Math.min(requestedScale, maxScaleByDim));
+
+      // Stage is currently scaled down for display; compensate so output = doc.canvas * safeScale
+      const displayScale = stage.scaleX() || 1;
+      const pixelRatio = safeScale / displayScale;
+
+      const dataUrl = stage.toDataURL({
+        pixelRatio,
+        mimeType: format === "jpeg" ? "image/jpeg" : "image/png",
+        quality: format === "jpeg" ? 0.93 : 1,
+      });
+
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = `chitrolab-${doc.id}-${requestedScale}x.${format === "jpeg" ? "jpg" : "png"}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      recordToolUsage(toolId, toolSlug);
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  return (
+    <div className="space-y-5">
+      {/* Template Category Filter & Strip */}
+      <div className="studio-card rounded-2xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveSubcat("all")}
+              className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                activeSubcat === "all"
+                  ? "bg-[#18181b] text-white"
+                  : "bg-[#faf9f6] text-[#52525b] border border-[#e7e5e0]"
+              }`}
+            >
+              {isBn ? "সব টেমপ্লেট" : "All Templates"} ({templates.length})
+            </button>
+            {subcategories.map((sub) => (
+              <button
+                key={sub.id}
+                type="button"
+                onClick={() => setActiveSubcat(sub.id)}
+                className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+                  activeSubcat === sub.id
+                    ? "bg-[#18181b] text-white"
+                    : "bg-[#faf9f6] text-[#52525b] border border-[#e7e5e0]"
+                }`}
+              >
+                {sub.label[locale]}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {saveNotice && (
+              <span className="text-[11px] text-[#065f46] bg-[#ecfdf5] px-2 py-0.5 rounded">
+                {saveNotice}
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowDrafts((v) => !v)}
+              className="btn-secondary px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <FolderOpen className="w-3.5 h-3.5 text-[#0f766e]" />
+              <span>
+                {isBn ? `সেভ করা ড্রাফট (${drafts.length})` : `Drafts (${drafts.length})`}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Horizontal Template Picker */}
+        <div className="flex gap-2.5 overflow-x-auto pb-1.5">
+          {filteredTemplates.map((tpl) => {
+            const active = doc.id === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => selectTemplate(tpl)}
+                className={`shrink-0 w-44 p-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
+                  active
+                    ? "border-[#0f766e] bg-[#ecfdf5]/60"
+                    : "border-[#e7e5e0] bg-[#faf9f6] hover:bg-white"
+                }`}
+              >
+                <div
+                  className="h-10 rounded-lg border border-black/10 mb-2 flex items-center justify-center text-[11px] font-bold px-2 truncate"
+                  style={{ backgroundColor: tpl.canvas.background, color: "#71717a" }}
+                >
+                  <span className="bg-white/90 px-2 py-0.5 rounded text-[#18181b] truncate">
+                    {tpl.canvas.width}×{tpl.canvas.height}
+                  </span>
+                </div>
+                <div className="text-xs font-bold text-[#18181b] truncate">
+                  {tpl.name[locale]}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Saved Drafts Drawer */}
+        {showDrafts && (
+          <div className="pt-3 border-t border-[#e7e5e0]">
+            {drafts.length === 0 ? (
+              <p className="text-xs text-[#71717a]">
+                {isBn ? "এখনো কোনো সেভ করা ড্রাফট নেই।" : "No saved drafts yet."}
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {drafts.map((d) => (
+                  <div
+                    key={d.id}
+                    className="p-2 rounded-xl border border-[#e7e5e0] bg-[#faf9f6] flex flex-col gap-1.5"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDoc(cloneDoc(d.document));
+                        setDraftId(d.id);
+                        setShowDrafts(false);
+                      }}
+                      className="text-left cursor-pointer"
+                    >
+                      {d.thumbnailDataUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={d.thumbnailDataUrl}
+                          alt={d.title}
+                          className="w-full h-20 object-cover rounded-lg border border-[#e7e5e0] mb-1"
+                        />
+                      )}
+                      <div className="text-xs font-semibold text-[#18181b] truncate">
+                        {d.title}
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await deleteDraft(d.id);
+                        setDrafts(await listDrafts(toolId));
+                      }}
+                      className="text-[11px] text-[#9a3412] self-end hover:underline cursor-pointer"
+                    >
+                      {isBn ? "মুছুন" : "Delete"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Main Editor Workspace: Canvas + Mobile-First Inspector */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left / Top: Canvas & Quick Add Toolbar */}
+        <div className="lg:col-span-7 space-y-3">
+          {/* Top Action Toolbar */}
+          <div className="studio-card rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={history.length === 0}
+                title="Undo"
+                className="btn-secondary p-2 rounded-lg disabled:opacity-40 cursor-pointer"
+              >
+                <Undo2 className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={redoStack.length === 0}
+                title="Redo"
+                className="btn-secondary p-2 rounded-lg disabled:opacity-40 cursor-pointer"
+              >
+                <Redo2 className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-add-photo"
+                onClick={() =>
+                  requestPhotoUpload(
+                    selectedLayer?.type === "image-slot" ? selectedLayer.id : null
+                  )
+                }
+                className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+              >
+                <ImagePlus className="w-3.5 h-3.5 text-[#0f766e]" />
+                <span>{isBn ? "+ ছবি" : "+ Photo"}</span>
+              </button>
+
+              <button
+                type="button"
+                id="btn-add-text"
+                onClick={addTextLayer}
+                className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Type className="w-3.5 h-3.5 text-[#0f766e]" />
+                <span>{isBn ? "+ টেক্সট" : "+ Text"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={addShapeLayer}
+                className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+              >
+                <Square className="w-3.5 h-3.5 text-[#0f766e]" />
+                <span>{isBn ? "+ বক্স" : "+ Box"}</span>
+              </button>
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowStickers((v) => !v)}
+                  className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Smile className="w-3.5 h-3.5 text-[#0f766e]" />
+                  <span>{isBn ? "+ স্টিকার" : "+ Sticker"}</span>
+                </button>
+                {showStickers && (
+                  <div className="absolute right-0 mt-1.5 z-30 bg-white border border-[#e7e5e0] rounded-xl p-2 shadow-lg grid grid-cols-6 gap-1 w-56">
+                    {STICKER_SET.map((em) => (
+                      <button
+                        key={em}
+                        type="button"
+                        onClick={() => addSticker(em)}
+                        className="text-xl p-1.5 hover:bg-[#f3f1ec] rounded-lg cursor-pointer"
+                      >
+                        {em}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <input
+            ref={uploadInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => handlePhotoFile(e.target.files?.[0])}
+          />
+
+          {/* Konva Stage */}
+          <CanvasStageView
+            doc={doc}
+            locale={locale}
+            selectedId={selectedId}
+            satireBadge={satireBadge}
+            stageRef={stageRef}
+            onSelect={setSelectedId}
+            onUpdateLayer={updateLayer}
+            onSlotUploadRequest={(slotId) => requestPhotoUpload(slotId)}
+          />
+
+          {/* Export Bar (Always 1-tap accessible on mobile) */}
+          <div className="studio-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            {doc.safety.allowSatireBadge && (
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#52525b] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={satireBadge}
+                  onChange={(e) => setSatireBadge(e.target.checked)}
+                  className="accent-[#0f766e]"
+                />
+                <span>
+                  {isBn ? "“ব্যঙ্গ / নমুনা” ব্যাজ দেখান" : "Show “Satire / Sample” badge"}
+                </span>
+              </label>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2 ml-auto">
+              <button
+                type="button"
+                id="btn-export-png-1x"
+                disabled={exporting}
+                onClick={() => exportCanvas("png", 1)}
+                className="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-[#0f766e]" />
+                <span>PNG (1x)</span>
+              </button>
+              <button
+                type="button"
+                id="btn-export-png-2x"
+                disabled={exporting}
+                onClick={() => exportCanvas("png", 2)}
+                className="btn-primary px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{exporting ? "..." : isBn ? "HD PNG (2x) ডাউনলোড" : "Download HD PNG (2x)"}</span>
+              </button>
+              <button
+                type="button"
+                disabled={exporting}
+                onClick={() => exportCanvas("jpeg", 2)}
+                className="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <span>JPG (2x)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right / Bottom: Layer & Property Inspector */}
+        <div className="lg:col-span-5 studio-card rounded-2xl p-5 space-y-4">
+          {selectedLayer ? (
+            <>
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#f3f1ec]">
+                <span className="text-sm font-bold text-[#18181b]">
+                  {isBn ? "নির্বাচিত অংশ সম্পাদনা" : "Edit Selected Layer"}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => moveLayer(selectedLayer.id, 1)}
+                    title={isBn ? "উপরে আনুন" : "Bring Forward"}
+                    className="p-1.5 rounded-lg border border-[#e7e5e0] hover:bg-[#f3f1ec] cursor-pointer"
+                  >
+                    <ArrowUp className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveLayer(selectedLayer.id, -1)}
+                    title={isBn ? "নিচে পাঠান" : "Send Backward"}
+                    className="p-1.5 rounded-lg border border-[#e7e5e0] hover:bg-[#f3f1ec] cursor-pointer"
+                  >
+                    <ArrowDown className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => duplicateLayer(selectedLayer.id)}
+                    title={isBn ? "কপি করুন" : "Duplicate"}
+                    className="p-1.5 rounded-lg border border-[#e7e5e0] hover:bg-[#f3f1ec] cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteLayer(selectedLayer.id)}
+                    title={isBn ? "মুছুন" : "Delete"}
+                    className="p-1.5 rounded-lg border border-[#fed7aa] text-[#9a3412] hover:bg-[#fff7ed] cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {selectedLayer.type === "text" && (
+                <div className="space-y-3.5">
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label htmlFor="inspector-text" className="text-xs font-semibold text-[#52525b]">
+                        {isBn ? "লেখা পরিবর্তন করুন" : "Text Content"}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateLayer(selectedLayer.id, {
+                            text: toBanglaDigits(selectedLayer.text),
+                          })
+                        }
+                        className="text-[11px] font-semibold text-[#0f766e] hover:underline cursor-pointer"
+                      >
+                        {isBn ? "০-৯ বাংলা সংখ্যা" : "Convert ০-৯"}
+                      </button>
+                    </div>
+                    <textarea
+                      id="inspector-text"
+                      rows={3}
+                      value={selectedLayer.text}
+                      onChange={(e) =>
+                        updateLayer(selectedLayer.id, { text: e.target.value })
+                      }
+                      className="w-full px-3 py-2 rounded-xl bg-[#faf9f6] border border-[#d6d3cb] text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="inspector-font" className="block text-xs font-semibold text-[#52525b] mb-1">
+                      {isBn ? "বাংলা ও ইংরেজি ফন্ট (OFL)" : "Font Family (OFL)"}
+                    </label>
+                    <select
+                      id="inspector-font"
+                      value={selectedLayer.fontFamily}
+                      onChange={async (e) => {
+                        const fam = e.target.value;
+                        await ensureFontsLoaded([fam]);
+                        updateLayer(selectedLayer.id, { fontFamily: fam });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-[#d6d3cb] bg-white text-sm"
+                    >
+                      {BANGLA_FONTS.map((f) => (
+                        <option key={f.id} value={f.family}>
+                          {f.label[locale]}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    <label className="text-xs font-semibold text-[#52525b]">
+                      <span className="flex justify-between mb-1">
+                        <span>{isBn ? "ফন্ট সাইজ" : "Size"}</span>
+                        <span>{selectedLayer.fontSize}px</span>
+                      </span>
+                      <input
+                        type="range"
+                        min={18}
+                        max={120}
+                        value={selectedLayer.fontSize}
+                        onChange={(e) =>
+                          updateLayer(selectedLayer.id, { fontSize: Number(e.target.value) })
+                        }
+                        className="w-full accent-[#0f766e]"
+                      />
+                    </label>
+
+                    <div>
+                      <span className="block text-xs font-semibold text-[#52525b] mb-1">
+                        {isBn ? "অ্যালাইন" : "Align"}
+                      </span>
+                      <div className="grid grid-cols-3 gap-1">
+                        {(["left", "center", "right"] as const).map((al) => (
+                          <button
+                            key={al}
+                            type="button"
+                            onClick={() => updateLayer(selectedLayer.id, { align: al })}
+                            className={`py-1.5 rounded-lg border flex items-center justify-center cursor-pointer ${
+                              (selectedLayer.align ?? "left") === al
+                                ? "bg-[#0f766e] text-white border-[#0f766e]"
+                                : "bg-white border-[#e7e5e0] text-[#52525b]"
+                            }`}
+                          >
+                            {al === "left" && <AlignLeft className="w-3.5 h-3.5" />}
+                            {al === "center" && <AlignCenter className="w-3.5 h-3.5" />}
+                            {al === "right" && <AlignRight className="w-3.5 h-3.5" />}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 pt-1">
+                    <label className="text-xs font-semibold text-[#52525b] flex flex-col gap-1">
+                      <span>{isBn ? "লেখার রঙ" : "Text"}</span>
+                      <input
+                        type="color"
+                        value={selectedLayer.fill}
+                        onChange={(e) =>
+                          updateLayer(selectedLayer.id, { fill: e.target.value })
+                        }
+                        className="w-full h-9 rounded-lg border border-[#d6d3cb] cursor-pointer"
+                      />
+                    </label>
+
+                    <label className="text-xs font-semibold text-[#52525b] flex flex-col gap-1">
+                      <span>{isBn ? "আউটলাইন" : "Outline"}</span>
+                      <input
+                        type="color"
+                        value={selectedLayer.stroke || "#000000"}
+                        onChange={(e) =>
+                          updateLayer(selectedLayer.id, {
+                            stroke: e.target.value,
+                            strokeWidth: Math.max(4, selectedLayer.strokeWidth ?? 0),
+                          })
+                        }
+                        className="w-full h-9 rounded-lg border border-[#d6d3cb] cursor-pointer"
+                      />
+                    </label>
+
+                    <label className="text-xs font-semibold text-[#52525b] flex flex-col gap-1">
+                      <span>{isBn ? "আউটলাইন পুরু" : "Stroke px"}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={20}
+                        value={selectedLayer.strokeWidth ?? 0}
+                        onChange={(e) =>
+                          updateLayer(selectedLayer.id, {
+                            strokeWidth: Math.max(0, Number(e.target.value) || 0),
+                          })
+                        }
+                        className="w-full h-9 px-2 rounded-lg border border-[#d6d3cb] bg-white text-xs"
+                      />
+                    </label>
+                  </div>
+                </div>
+              )}
+
+              {selectedLayer.type === "image-slot" && (
+                <div className="space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => requestPhotoUpload(selectedLayer.id)}
+                    className="w-full btn-primary py-2.5 rounded-xl text-sm inline-flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <ImagePlus className="w-4 h-4" />
+                    <span>
+                      {selectedLayer.src
+                        ? isBn
+                          ? "ছবি পরিবর্তন করুন"
+                          : "Replace Photo"
+                        : isBn
+                        ? "ছবি আপলোড করুন"
+                        : "Upload Photo"}
+                    </span>
+                  </button>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["cover", "contain"] as const).map((fitMode) => (
+                      <button
+                        key={fitMode}
+                        type="button"
+                        onClick={() => updateLayer(selectedLayer.id, { fit: fitMode })}
+                        className={`py-2 rounded-xl text-xs font-semibold border cursor-pointer ${
+                          selectedLayer.fit === fitMode
+                            ? "bg-[#ecfdf5] border-[#0f766e] text-[#065f46]"
+                            : "bg-white border-[#e7e5e0] text-[#52525b]"
+                        }`}
+                      >
+                        {fitMode === "cover"
+                          ? isBn
+                            ? "ফ্রেম পূর্ণ (Cover)"
+                            : "Fill Frame (Cover)"
+                          : isBn
+                          ? "পুরো ছবি (Contain)"
+                          : "Fit Whole (Contain)"}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(selectedLayer.type === "rect" || selectedLayer.type === "circle") && (
+                <div className="space-y-3">
+                  <label className="text-xs font-semibold text-[#52525b] flex flex-col gap-1">
+                    <span>{isBn ? "আকৃতির রঙ" : "Shape Fill Color"}</span>
+                    <input
+                      type="color"
+                      value={selectedLayer.fill}
+                      onChange={(e) =>
+                        updateLayer(selectedLayer.id, { fill: e.target.value })
+                      }
+                      className="w-20 h-9 rounded-lg border border-[#d6d3cb] cursor-pointer"
+                    />
+                  </label>
+                </div>
+              )}
+            </>
+          ) : (
+            /* Canvas Global Settings when nothing is selected */
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-sm font-bold text-[#18181b]">
+                  {isBn ? "ক্যানভাস সেটিংস" : "Canvas Settings"}
+                </h3>
+                <p className="text-xs text-[#52525b] mt-0.5">
+                  {isBn
+                    ? "এডিট করতে ছবির বা লেখার ওপর ট্যাপ/ক্লিক করুন।"
+                    : "Tap any text, photo slot, or sticker on the canvas to edit it."}
+                </p>
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-[#52525b] mb-1.5">
+                  {isBn ? "সাইজ প্রিসেট" : "Canvas Size"}
+                </span>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {SIZE_PRESETS.map((sp) => {
+                    const active =
+                      doc.canvas.width === sp.w && doc.canvas.height === sp.h;
+                    return (
+                      <button
+                        key={sp.id}
+                        type="button"
+                        onClick={() => {
+                          const next = cloneDoc(doc);
+                          next.canvas.width = sp.w;
+                          next.canvas.height = sp.h;
+                          commitDoc(next);
+                        }}
+                        className={`px-3 py-2 rounded-xl text-xs font-medium text-left border cursor-pointer ${
+                          active
+                            ? "bg-[#ecfdf5] border-[#0f766e] text-[#065f46]"
+                            : "bg-[#faf9f6] border-[#e7e5e0] text-[#18181b]"
+                        }`}
+                      >
+                        {sp.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="text-xs font-semibold text-[#52525b] flex items-center justify-between pt-1">
+                <span>{isBn ? "ক্যানভাস ব্যাকগ্রাউন্ড রঙ" : "Canvas Background"}</span>
+                <input
+                  type="color"
+                  value={doc.canvas.background}
+                  onChange={(e) => {
+                    const next = cloneDoc(doc);
+                    next.canvas.background = e.target.value;
+                    commitDoc(next);
+                  }}
+                  className="w-14 h-9 rounded-lg border border-[#d6d3cb] cursor-pointer"
+                />
+              </label>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

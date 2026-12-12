@@ -1,0 +1,388 @@
+import type { LocalizedText } from "@/i18n/types";
+import type { TemplateDocument } from "@/lib/editor/types";
+import { PHOTOCARD_TEMPLATES } from "./photocards";
+import { MEME_TEMPLATES } from "./memes";
+
+const ELECTION_TEMPLATES: TemplateDocument[] = [
+  {
+    id: "tpl-election-poster-clean",
+    version: 1,
+    category: "photocard",
+    subcategory: "election",
+    tags: ["election", "poster", "handbill", "নির্বাচনী পোস্টার"],
+    name: { bn: "নির্বাচনী শুভেচ্ছা ও পরিচিতি পোস্টার", en: "Election Campaign Intro Poster" },
+    canvas: { width: 1080, height: 1350, background: "#ffffff" },
+    safety: { requiresDisclaimer: true, allowSatireBadge: false, defaultSatireBadge: false },
+    layers: [
+      {
+        id: "top-bar",
+        type: "rect",
+        x: 0,
+        y: 0,
+        width: 1080,
+        height: 180,
+        fill: "#065f46",
+      },
+      {
+        id: "slogan",
+        type: "text",
+        x: 48,
+        y: 52,
+        width: 984,
+        text: "এলাকার উন্নয়ন ও জনসেবার অঙ্গীকার",
+        fontFamily: "Baloo Da 2",
+        fontSize: 52,
+        fontWeight: 800,
+        fill: "#fef08a",
+        align: "center",
+      },
+      {
+        id: "candidate-photo",
+        type: "image-slot",
+        x: 190,
+        y: 220,
+        width: 700,
+        height: 620,
+        fit: "cover",
+        cornerRadius: 20,
+        stroke: "#065f46",
+        strokeWidth: 4,
+        placeholderLabel: { bn: "প্রার্থীর ছবি দিন", en: "Candidate Photo" },
+      },
+      {
+        id: "candidate-name",
+        type: "text",
+        x: 64,
+        y: 880,
+        width: 952,
+        text: "প্রার্থীর পূর্ণ নাম",
+        fontFamily: "Baloo Da 2",
+        fontSize: 66,
+        fontWeight: 800,
+        fill: "#18181b",
+        align: "center",
+      },
+      {
+        id: "constituency",
+        type: "text",
+        x: 64,
+        y: 990,
+        width: 952,
+        text: "পদবি / ওয়ার্ড বা আসন নং · আপনার এলাকার নাম",
+        fontFamily: "Hind Siliguri",
+        fontSize: 38,
+        fontWeight: 600,
+        fill: "#0f766e",
+        align: "center",
+      },
+      {
+        id: "footer-appeal",
+        type: "rect",
+        x: 64,
+        y: 1120,
+        width: 952,
+        height: 150,
+        fill: "#ecfdf5",
+        stroke: "#0f766e",
+        strokeWidth: 3,
+        cornerRadius: 16,
+      },
+      {
+        id: "appeal-text",
+        type: "text",
+        x: 90,
+        y: 1158,
+        width: 900,
+        text: "আপনাদের দোয়া, সমর্থন ও মূল্যবান ভোট কামনা করছি",
+        fontFamily: "Hind Siliguri",
+        fontSize: 40,
+        fontWeight: 700,
+        fill: "#065f46",
+        align: "center",
+      },
+    ],
+  },
+  {
+    id: "tpl-election-handbill-bw",
+    version: 1,
+    category: "photocard",
+    subcategory: "election",
+    tags: ["handbill", "leaflet", "election"],
+    name: { bn: "নির্বাচনী হ্যান্ডবিল / লিফলেট", en: "Election Handbill / Leaflet" },
+    canvas: { width: 1080, height: 1350, background: "#faf9f6" },
+    safety: { requiresDisclaimer: true, allowSatireBadge: false, defaultSatireBadge: false },
+    layers: [
+      {
+        id: "frame",
+        type: "rect",
+        x: 36,
+        y: 36,
+        width: 1008,
+        height: 1278,
+        fill: "#ffffff",
+        stroke: "#18181b",
+        strokeWidth: 4,
+        cornerRadius: 16,
+      },
+      {
+        id: "heading",
+        type: "text",
+        x: 72,
+        y: 80,
+        width: 936,
+        text: "আসন্ন নির্বাচনে যোগ্য ও সৎ প্রার্থীকে বেছে নিন",
+        fontFamily: "Baloo Da 2",
+        fontSize: 50,
+        fontWeight: 800,
+        fill: "#18181b",
+        align: "center",
+      },
+      {
+        id: "photo",
+        type: "image-slot",
+        x: 290,
+        y: 230,
+        width: 500,
+        height: 460,
+        fit: "cover",
+        cornerRadius: 16,
+        placeholderLabel: { bn: "প্রার্থীর ছবি", en: "Candidate Photo" },
+      },
+      {
+        id: "pledges",
+        type: "text",
+        x: 90,
+        y: 740,
+        width: 900,
+        text: "আমাদের অঙ্গীকারসমূহ:\n✓ স্বচ্ছতা ও জবাবদিহিতা নিশ্চিত করা\n✓ রাস্তাঘাট ও শিক্ষা প্রতিষ্ঠানের উন্নয়ন\n✓ তরুণদের কর্মসংস্থান ও ক্রীড়া সহায়তা",
+        fontFamily: "Hind Siliguri",
+        fontSize: 38,
+        fontWeight: 600,
+        fill: "#18181b",
+        lineHeight: 1.55,
+      },
+      {
+        id: "sender",
+        type: "text",
+        x: 90,
+        y: 1180,
+        width: 900,
+        text: "প্রচারে: এলাকাবাসী ও সমর্থকবৃন্দ",
+        fontFamily: "Hind Siliguri",
+        fontSize: 32,
+        fontWeight: 700,
+        fill: "#0f766e",
+        align: "center",
+      },
+    ],
+  },
+];
+
+export interface TemplateCategoryPage {
+  slug: string;
+  toolId: string;
+  title: LocalizedText;
+  seoTitle: LocalizedText;
+  metaDescription: LocalizedText;
+  intro: LocalizedText;
+  templates: TemplateDocument[];
+  safetyNotice?: LocalizedText;
+  faqs: Array<{ q: LocalizedText; a: LocalizedText }>;
+}
+
+export const TEMPLATE_CATEGORIES: TemplateCategoryPage[] = [
+  {
+    slug: "news-photocard",
+    toolId: "bangla-photocard-maker",
+    title: { bn: "নিউজ ফটোকার্ড টেমপ্লেট (ফ্রি)", en: "News Photocard Templates (Free)" },
+    seoTitle: {
+      bn: "বাংলা নিউজ ফটোকার্ড টেমপ্লেট — ব্রেকিং নিউজ ও উদ্ধৃতি কার্ড ফ্রি",
+      en: "Bangla News Photocard Templates — Free Breaking News & Quote Cards",
+    },
+    metaDescription: {
+      bn: "ফেসবুক পেজ ও অনলাইন পোর্টালের জন্য রেডিমেড বাংলা নিউজ ফটোকার্ড টেমপ্লেট। লগইন ও ওয়াটারমার্ক ছাড়াই সরাসরি এডিট ও ডাউনলোড করুন।",
+      en: "Ready-made Bangla news photocard templates for Facebook pages and portals. Customize and export without login or watermark.",
+    },
+    intro: {
+      bn: "নিউজ পোর্টাল বা ফেসবুক পেজের জন্য দ্রুত ব্রেকিং নিউজ, এডিটোরিয়াল ও বক্তার উদ্ধৃতি ফটোকার্ড তৈরি করুন।",
+      en: "Design crisp breaking news, editorial, and speaker quote photocards for your portal or page.",
+    },
+    templates: PHOTOCARD_TEMPLATES.filter((t) => t.subcategory === "news"),
+    safetyNotice: {
+      bn: "দায়িত্বশীল সাংবাদিকতা: যাচাই ছাড়া সংবাদ বা কোনো মিডিয়ার লোগো নকল করবেন না।",
+      en: "Responsible publishing: Never fabricate news or impersonate another media outlet.",
+    },
+    faqs: [
+      {
+        q: {
+          bn: "নিউজ ফটোকার্ডের স্ট্যান্ডার্ড সাইজ কত?",
+          en: "What is the standard size for Facebook news photocards?",
+        },
+        a: {
+          bn: "ফেসবুক ও ইনস্টাগ্রাম ফিডের জন্য 1080×1080 পিক্সেল সবচেয়ে ভালো, যা আমাদের সব নিউজ টেমপ্লেটে ডিফল্ট দেওয়া আছে।",
+          en: "1080×1080 px square works best for Facebook and Instagram feeds and is set by default.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "bangla-meme",
+    toolId: "bangla-meme-generator",
+    title: { bn: "বাংলা ভাইরাল মিম টেমপ্লেট", en: "Viral Bangla Meme Templates" },
+    seoTitle: {
+      bn: "বাংলা ফানি ও ভাইরাল মিম টেমপ্লেট — মিম বানান ফ্রি অনলাইনে",
+      en: "Bangla Funny & Viral Meme Templates — Make Memes Free Online",
+    },
+    metaDescription: {
+      bn: "ক্লাসিক আউটলাইন মিম, ২-প্যানেল, ৪-প্যানেল ও রিঅ্যাকশন হেডার বাংলা মিম টেমপ্লেট। নিজের ছবি দিয়ে ৩০ সেকেন্ডে মিম বানান।",
+      en: "Classic outlined memes, 2-panel, 4-panel, and reaction-header Bangla meme templates with instant PNG export.",
+    },
+    intro: {
+      bn: "কপিরাইট-নিরাপদ ১২টি ভাইরাল মিম লেআউট থেকে পছন্দের ফরম্যাট বেছে নিয়ে নিজের ছবি ও বাংলা ক্যাপশন বসান।",
+      en: "Pick from 12 copyright-safe viral meme layouts and drop in your own photo and Bangla captions.",
+    },
+    templates: MEME_TEMPLATES,
+    faqs: [
+      {
+        q: {
+          bn: "মিমের লেখায় সাদা-কালো আউটলাইন কীভাবে দেব?",
+          en: "How do I add classic black outline to meme captions?",
+        },
+        a: {
+          bn: "টেক্সটে ক্লিক করলে ডানপাশে বা নিচে আউটলাইন রঙ ও পুরুত্ব (Stroke px) অপশন পাবেন।",
+          en: "Select any text layer and adjust the Outline color and Stroke px controls in the inspector.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "eid-card",
+    toolId: "bangla-photocard-maker",
+    title: { bn: "ঈদ মোবারক ও রমজান শুভেচ্ছা কার্ড", en: "Eid Mubarak & Ramadan Greeting Cards" },
+    seoTitle: {
+      bn: "ঈদ মোবারক ও রমজান শুভেচ্ছা কার্ড ডিজাইন — ফ্রি বাংলা ফটোকার্ড",
+      en: "Eid Mubarak & Ramadan Card Maker Bangla — Free Greeting Templates",
+    },
+    metaDescription: {
+      bn: "নিজের ছবি ও নাম বসিয়ে ঈদুল ফিতর, ঈদুল আযহা, রমজান ও জুম্মা মোবারক শুভেচ্ছা কার্ড বানান সম্পূর্ণ ফ্রিতে।",
+      en: "Create personalized Eid Mubarak, Ramadan, and Jummah Mubarak greeting cards with your photo and name free.",
+    },
+    intro: {
+      bn: "ঈদ, রমজান ও জুম্মা মোবারকের জন্য প্রিমিয়াম বাংলা ক্যালিগ্রাফি ফন্টে শুভেচ্ছা কার্ড তৈরি করুন।",
+      en: "Design Eid, Ramadan, and Jummah Mubarak cards featuring expressive Bengali calligraphy fonts.",
+    },
+    templates: PHOTOCARD_TEMPLATES.filter(
+      (t) => t.subcategory === "islamic" || t.id === "pc-greeting-eid"
+    ),
+    faqs: [
+      {
+        q: {
+          bn: "ঈদ কার্ডে নিজের ছবি কি গোল ফ্রেমে বসানো যাবে?",
+          en: "Can I place my own photo inside a circular frame on the Eid card?",
+        },
+        a: {
+          bn: "হ্যাঁ, ঈদ মোবারক টেমপ্লেটে গোল ফটো-স্লটে ডাবল-ট্যাপ করলেই আপনার ছবি সুন্দরভাবে বসে যাবে।",
+          en: "Yes! Double-tap the circular photo slot on the Eid template to upload your portrait.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "election-poster",
+    toolId: "bangla-photocard-maker",
+    title: { bn: "নির্বাচনী পোস্টার ও হ্যান্ডবিল টেমপ্লেট", en: "Election Poster & Handbill Templates" },
+    seoTitle: {
+      bn: "নির্বাচনী পোস্টার ও হ্যান্ডবিল ডিজাইন (বাংলা) — ফ্রি অনলাইন মেকার",
+      en: "Bangla Election Poster & Handbill Maker Free Online",
+    },
+    metaDescription: {
+      bn: "উপজেলা, ইউনিয়ন, ওয়ার্ড বা কলেজ নির্বাচনের জন্য পরিচ্ছন্ন পরিচিতি পোস্টার ও হ্যান্ডবিল ডিজাইন করুন ফ্রি ও ওয়াটারমার্ক ছাড়া।",
+      en: "Create clean election campaign intro posters and handbills in Bangla free without watermarks.",
+    },
+    intro: {
+      bn: "স্থানীয় বা প্রাতিষ্ঠানিক নির্বাচনের জন্য প্রার্থীর ছবি, অঙ্গীকার ও পরিচিতি পোস্টার সহজেই সাজান।",
+      en: "Customize candidate intro posters and campaign handbills with Bangla typography.",
+    },
+    templates: ELECTION_TEMPLATES,
+    safetyNotice: {
+      bn: "দায়িত্বশীল ব্যবহার: নির্বাচন কমিশনের আচরণবিধি মেনে চলুন এবং কোনো সরকারি সিল বা মিথ্যা তথ্য ব্যবহার করবেন না।",
+      en: "Responsible use: Follow local election guidelines and never use official government seals or false claims.",
+    },
+    faqs: [
+      {
+        q: {
+          bn: "পোস্টার কি প্রিন্টের উপযোগী রেজোলিউশনে ডাউনলোড হবে?",
+          en: "Can I export the election poster in high resolution?",
+        },
+        a: {
+          bn: "হ্যাঁ, HD PNG (2x) বা JPG (2x) অপশনে ক্লিক করলে সোশ্যাল মিডিয়া ও লিফলেটের জন্য ঝকঝকে ফাইল পাবেন।",
+          en: "Yes, use HD PNG (2x) or JPG (2x) for crisp social sharing and leaflet printing.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "greeting-card",
+    toolId: "bangla-photocard-maker",
+    title: { bn: "দিবস ও জন্মদিনের শুভেচ্ছা কার্ড", en: "Day & Birthday Greeting Cards" },
+    seoTitle: {
+      bn: "বিজয় দিবস, পহেলা বৈশাখ ও জন্মদিনের শুভেচ্ছা কার্ড মেকার (বাংলা)",
+      en: "Victory Day, Pohela Boishakh & Birthday Card Maker Bangla",
+    },
+    metaDescription: {
+      bn: "১৬ ডিসেম্বর বিজয় দিবস, পহেলা বৈশাখ ও প্রিয়জনের জন্মদিনের শুভেচ্ছা কার্ড তৈরি করুন নিজের ছবি ও বাংলা লেখা দিয়ে।",
+      en: "Create 16 December Victory Day, Pohela Boishakh, and Birthday cards in Bangla free.",
+    },
+    intro: {
+      bn: "জাতীয় দিবস ও পারিবারিক উৎসবের শুভেচ্ছা কার্ড মুহূর্তেই সাজিয়ে শেয়ার করুন।",
+      en: "Personalize national day tributes and birthday greeting cards in seconds.",
+    },
+    templates: PHOTOCARD_TEMPLATES.filter((t) => t.subcategory === "greeting"),
+    faqs: [
+      {
+        q: {
+          bn: "জন্মদিনের কার্ডে নাম ও শুভেচ্ছা বার্তা পরিবর্তন করা যাবে?",
+          en: "Can I edit the name and birthday message?",
+        },
+        a: {
+          bn: "হ্যাঁ, যেকোনো লেখায় ট্যাপ করেই বাংলা বা ইংরেজিতে বদলে নিতে পারবেন।",
+          en: "Yes, tap any text element on the canvas to edit it in Bangla or English.",
+        },
+      },
+    ],
+  },
+  {
+    slug: "shop-offer",
+    toolId: "bangla-photocard-maker",
+    title: { bn: "অনলাইন শপ ও কোচিং অফার ব্যানার", en: "Shop Offer & Coaching Banners" },
+    seoTitle: {
+      bn: "অনলাইন শপ ডিসকাউন্ট ও কোচিং ভর্তি ব্যানার মেকার (বাংলা ফ্রি)",
+      en: "F-Commerce Shop Offer & Coaching Admission Banner Maker Bangla",
+    },
+    metaDescription: {
+      bn: "ফেসবুক শপের ডিসকাউন্ট অফার, ক্যাশ অন ডেলিভারি ও কোচিং সেন্টারের ভর্তি বিজ্ঞপ্তি ব্যানার বানান ফ্রিতে।",
+      en: "Create F-commerce discount banners, cash-on-delivery posts, and coaching admission ads free.",
+    },
+    intro: {
+      bn: "ক্ষুদ্র ব্যবসা, এফ-কমার্স ও কোচিং সেন্টারের জন্য আকর্ষণীয় বাংলা প্রোমোশনাল কার্ড।",
+      en: "Ready-to-use promotional templates for Bangladeshi F-commerce shops and coaching centers.",
+    },
+    templates: PHOTOCARD_TEMPLATES.filter((t) => t.subcategory === "offer"),
+    faqs: [
+      {
+        q: {
+          bn: "ব্যবসায়িক কাজে এই ব্যানার ব্যবহার করলে কি কোনো কপিরাইট সমস্যা হবে?",
+          en: "Can I use these offer banners commercially for my business?",
+        },
+        a: {
+          bn: "একদমই না—সব টেমপ্লেট ও ফন্ট বাণিজ্যিক ব্যবহারের জন্য সম্পূর্ণ উন্মুক্ত ও ফ্রি।",
+          en: "Yes, all templates and OFL fonts are free for personal and commercial use.",
+        },
+      },
+    ],
+  },
+];
+
+export function getTemplateCategory(slug: string): TemplateCategoryPage | undefined {
+  return TEMPLATE_CATEGORIES.find((c) => c.slug === slug);
+}
