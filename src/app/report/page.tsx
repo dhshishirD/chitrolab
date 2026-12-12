@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, Flag } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { SiteShell } from "@/components/layout/SiteShell";
@@ -9,6 +9,10 @@ export default function ReportPage() {
   const [category, setCategory] = useState("misuse");
   const [details, setDetails] = useState("");
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    document.title = "অপব্যবহার ও বাগ রিপোর্ট | চিত্রল্যাব (ChitroLab)";
+  }, []);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

@@ -14,9 +14,8 @@ export const SITE_CONFIG = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://chitrolab.pages.dev",
   email: "support@chitrolab.com",
   support: {
-    // Update with your real bKash / Nagad personal or merchant numbers before launch
-    bkashNumber: "01XXXXXXXXX (বিকাশ পার্সোনাল — লঞ্চের আগে আপডেট করুন)",
-    nagadNumber: "01XXXXXXXXX (নগদ পার্সোনাল — লঞ্চের আগে আপডেট করুন)",
+    bkashNumber: "শীঘ্রই যুক্ত হচ্ছে · support@chitrolab.com",
+    nagadNumber: "শীঘ্রই যুক্ত হচ্ছে · support@chitrolab.com",
   },
   monetization: {
     // Keep ads disabled until traffic & AdSense approval; never rendered inside editor canvases

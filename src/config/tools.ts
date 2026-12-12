@@ -909,6 +909,214 @@ export const TOOLS: ToolDefinition[] = [
       en: "Notice: ID card templates are strictly for your own organization's staff or samples. Forging government IDs or official seals is prohibited.",
     },
   },
+  {
+    id: "id-card-maker",
+    slug: "id-card-maker",
+    category: "design",
+    status: "live",
+    icon: "id-card",
+    shortTitle: {
+      bn: "আইডি কার্ড মেকার (ফ্রি)",
+      en: "ID Card Maker (Free)",
+    },
+    title: {
+      bn: "ফ্রি অনলাইন আইডি কার্ড মেকার (অফিস, স্কুল, কলেজ, প্রেস ও এনজিও)",
+      en: "Free Online ID Card Maker (Office, Student, Press & NGO)",
+    },
+    seoTitle: {
+      bn: "ফ্রি আইডি কার্ড মেকার ও ডিজাইন টেমপ্লেট (বাংলা ও ইংরেজি) — চিত্রল্যাব",
+      en: "Free Online ID Card Maker & Design Templates — Office, Student & Staff",
+    },
+    metaDescription: {
+      bn: "লগইন ও ওয়াটারমার্ক ছাড়াই অফিস, স্কুল-কলেজ, মাদ্রাসা, প্রেস/সাংবাদিক ও ইভেন্টের জন্য প্রিন্ট-রেডি আইডি কার্ড তৈরি করুন। বাংলা ও ইংরেজি ফন্টসহ সম্পূর্ণ ফ্রি।",
+      en: "Design print-ready office, employee, student, school, press & event ID cards online free. No watermark, no Photoshop or Canva Pro needed.",
+    },
+    tagline: {
+      bn: "অফিস, শিক্ষার্থী, প্রেস ও ইভেন্টের জন্য প্রিন্ট-রেডি CR80 আইডি কার্ড ডিজাইন স্টুডিও",
+      en: "Print-ready CR80 ID card studio for offices, schools, NGOs, press & events",
+    },
+    searchKeywords: [
+      "id card",
+      "id card design",
+      "office id card design",
+      "student id card maker online",
+      "employee id card maker online",
+      "id card template",
+      "press id card",
+      "আইডি কার্ড ডিজাইন",
+      "আইডি কার্ড বানানো",
+      "স্কুল আইডি কার্ড",
+      "অফিস আইডি কার্ড",
+    ],
+    steps: [
+      {
+        bn: "শিক্ষার্থী, প্রেস বা অফিস আইডি কার্ড টেমপ্লেট থেকে আপনার পছন্দের ডিজাইনটি বেছে নিন।",
+        en: "Select a Student, Office, Press, or Event ID card template from the strip above.",
+      },
+      {
+        bn: "“দ্রুত কার্ড” বা ক্যানভাসে ক্লিক করে ছবি, নাম, পদবী, আইডি নম্বর ও রক্তের গ্রুপ পরিবর্তন করুন।",
+        en: "Click Quick Fill or any canvas layer to upload your photo and edit name, ID, and role.",
+      },
+      {
+        bn: "কোনো ওয়াটারমার্ক ছাড়াই হাই-রেজোলিউশন PNG (2x/3x) ডাউনলোড করে প্রিন্ট করুন।",
+        en: "Export crisp 2x/3x PNG with zero watermark, ready for PVC or paper card printing.",
+      },
+    ],
+    faqs: [
+      {
+        q: {
+          bn: "স্কুল বা অফিসের আইডি কার্ডের মাপ কি স্ট্যান্ডার্ড প্রিন্ট সাইজে তৈরি?",
+          en: "Are the ID card templates sized for standard CR80 PVC card printing?",
+        },
+        a: {
+          bn: "হ্যাঁ, আমাদের ভার্টিক্যাল ও ইভেন্ট আইডি কার্ডগুলো স্ট্যান্ডার্ড CR80 প্রিন্ট অনুপাতে (638×1012 px) তৈরি, যা 2x/3x এক্সপোর্টে ৩০০ DPI প্রিন্টের জন্য একদম নিখুঁত।",
+          en: "Yes, our vertical ID cards follow standard CR80 proportions (638×1012 px) and export cleanly at 2x/3x resolution for crisp 300 DPI printing.",
+        },
+      },
+      {
+        q: {
+          bn: "সরকারি NID বা জাতীয় পরিচয়পত্র কি এখানে তৈরি করা যায়?",
+          en: "Can I make or edit a government National ID (NID) card here?",
+        },
+        a: {
+          bn: "না। সরকারি NID বা দাপ্তরিক সনদ জাল করা সম্পূর্ণ নিষিদ্ধ। তবে NID বা পাসপোর্ট আবেদনের জন্য সঠিক 300×300 ছবি ও 300×80 স্বাক্ষর আমাদের পাসপোর্ট ফটো ও সিগনেচার টুলে তৈরি করতে পারবেন।",
+          en: "No. Creating or altering government NID cards is strictly prohibited. You can legally prepare 300×300 photos and 300×80 signatures using our Passport Photo & Signature Cleaner tools.",
+        },
+      },
+    ],
+    relatedIds: ["passport-photo-size", "signature-cleaner", "visiting-card-maker"],
+    safetyNotice: {
+      bn: "সতর্কতা: আইডি কার্ড টেমপ্লেট কেবল নিজস্ব প্রতিষ্ঠান, স্কুল, কলেজ, ইভেন্ট বা নমুনার জন্য। কোনো সরকারি বা অনুমোদনহীন পরিচয়পত্র তৈরি করা নিষিদ্ধ।",
+      en: "Notice: ID card templates are strictly for legitimate organizational, school, event, or sample use.",
+    },
+  },
+  {
+    id: "visiting-card-maker",
+    slug: "visiting-card-maker",
+    category: "design",
+    status: "live",
+    icon: "briefcase",
+    shortTitle: {
+      bn: "ভিজিটিং কার্ড মেকার (ফ্রি)",
+      en: "Visiting Card Maker (Free)",
+    },
+    title: {
+      bn: "ফ্রি অনলাইন ভিজিটিং ও বিজনেস কার্ড মেকার (বাংলা + ইংরেজি)",
+      en: "Free Online Visiting & Business Card Maker",
+    },
+    seoTitle: {
+      bn: "ফ্রি ভিজিটিং কার্ড ডিজাইন ও মেকার অনলাইন — ডাক্তার, অ্যাডভোকেট, ব্যবসা",
+      en: "Free Visiting Card & Business Card Maker Online — Print-Ready",
+    },
+    metaDescription: {
+      bn: "ফটোশপ বা Canva Pro ছাড়াই ডাক্তার, অ্যাডভোকেট, দোকান, কর্পোরেট ও ব্যবসার জন্য আধুনিক ভিজিটিং কার্ড ডিজাইন করুন ফ্রি। ৩০০ DPI প্রিন্ট-রেডি ডাউনলোড।",
+      en: "Create professional visiting and business cards free in your browser for doctors, advocates, shops, and companies. 1050×600 px print-ready export.",
+    },
+    tagline: {
+      bn: "ডাক্তার, অ্যাডভোকেট, ব্যবসা ও কর্পোরেট প্রতিষ্ঠানের জন্য প্রিন্ট-রেডি ভিজিটিং কার্ড",
+      en: "Print-ready 3.5×2 inch visiting & business cards for doctors, lawyers, shops & brands",
+    },
+    searchKeywords: [
+      "visiting card",
+      "visiting card design",
+      "business card",
+      "business card maker",
+      "doctor visiting card design",
+      "visiting card banano",
+      "ভিজিটিং কার্ড ডিজাইন",
+      "বিজনেস কার্ড মেকার",
+    ],
+    steps: [
+      {
+        bn: "কর্পোরেট, মিনিমাল বা ডাক্তার ভিজিটিং কার্ড টেমপ্লেট নির্বাচন করুন।",
+        en: "Pick from Corporate, Minimalist, or Doctor/Specialist visiting card templates.",
+      },
+      {
+        bn: "ব্র্যান্ড কিট বা ক্যানভাস থেকে আপনার নাম, পদবী, ঠিকানা, ফোন ও লোগো বসান।",
+        en: "Add your logo via Brand Kit or edit your name, title, address, and phone directly.",
+      },
+      {
+        bn: "হাই-রেজোলিউশন PNG (2x/3x) ডাউনলোড করে সরাসরি প্রেসে প্রিন্ট দিন।",
+        en: "Download high-resolution 2x/3x PNG ready for local offset or digital printing.",
+      },
+    ],
+    faqs: [
+      {
+        q: {
+          bn: "ভিজিটিং কার্ড কি বাংলা ও ইংরেজি দুই ভাষাতেই বানানো যাবে?",
+          en: "Can I design visiting cards in both Bangla and English?",
+        },
+        a: {
+          bn: "হ্যাঁ, কালপুরুষ, হিন্দ শিলিগুড়ি, অনেক বাংলাসহ ১১টির বেশি জনপ্রিয় বাংলা ফন্ট ও ইংরেজি ফন্ট একসাথে ব্যবহার করতে পারবেন।",
+          en: "Yes, you can mix 11+ popular Bangla fonts (Kalpurush, Hind Siliguri, Anek Bangla) and clean English fonts on the same card.",
+        },
+      },
+    ],
+    relatedIds: ["digital-business-card", "qr-code-generator", "corporate-branding"],
+  },
+  {
+    id: "digital-business-card",
+    slug: "digital-business-card",
+    category: "design",
+    status: "live",
+    icon: "qr-code",
+    shortTitle: {
+      bn: "ডিজিটাল বিজনেস কার্ড (QR)",
+      en: "Digital Business Card (QR)",
+    },
+    title: {
+      bn: "ডিজিটাল বিজনেস ও ভিজিটিং কার্ড মেকার (হোয়াটসঅ্যাপ ও QR কোডসহ)",
+      en: "Free Digital Business Card & vCard QR Maker",
+    },
+    seoTitle: {
+      bn: "ফ্রি ডিজিটাল বিজনেস কার্ড মেকার — হোয়াটসঅ্যাপ ও QR কোড ভিজিটিং কার্ড",
+      en: "Free Digital Business Card Maker for WhatsApp & vCard QR",
+    },
+    metaDescription: {
+      bn: "হোয়াটসঅ্যাপ ও ফেসবুকে শেয়ার করার জন্য মোবাইল-রেডি ডিজিটাল বিজনেস কার্ড তৈরি করুন QR কোডসহ। প্রিন্ট ও অনলাইন শেয়ার দুটোর জন্যই ফ্রি।",
+      en: "Design a mobile-ready digital business card with QR code for WhatsApp and social sharing. 100% free, zero watermark.",
+    },
+    tagline: {
+      bn: "হোয়াটসঅ্যাপে ১ ক্লিকে শেয়ারযোগ্য মোবাইল (9:16) ডিজিটাল ভিজিটিং কার্ড ও QR কোড",
+      en: "Mobile-ready 9:16 digital vCard for instant WhatsApp sharing and QR scanning",
+    },
+    searchKeywords: [
+      "digital business card",
+      "digital visiting card",
+      "virtual business card free",
+      "qr business cards",
+      "digital business card for whatsapp",
+      "ডিজিটাল ভিজিটিং কার্ড",
+      "ডিজিটাল বিজনেস কার্ড",
+    ],
+    steps: [
+      {
+        bn: "ডিজিটাল vCard টেমপ্লেট বেছে নিন এবং আপনার পোর্ট্রেট ছবি আপলোড করুন (চাইলে ব্যাকগ্রাউন্ড রিমুভ করুন)।",
+        en: "Choose the Digital vCard template and upload your portrait (use 1-click Remove Background if needed).",
+      },
+      {
+        bn: "আপনার ফোন, হোয়াটসঅ্যাপ, ইমেইল ও ওয়েবসাইট লিখুন এবং QR কোড জেনারেটর থেকে তৈরি QR বসান।",
+        en: "Update your phone, WhatsApp, email, website, and drop in your scannable QR code.",
+      },
+      {
+        bn: "ডাউনলোড করে হোয়াটসঅ্যাপ বা মেসেঞ্জারে ক্লায়েন্টদের সাথে শেয়ার করুন।",
+        en: "Export crisp PNG and share directly on WhatsApp, Messenger, or LinkedIn.",
+      },
+    ],
+    faqs: [
+      {
+        q: {
+          bn: "ডিজিটাল কার্ডে নিজের স্ক্যানযোগ্য QR কোড কীভাবে বসাব?",
+          en: "How do I add my own scannable QR code to the digital card?",
+        },
+        a: {
+          bn: "আমাদের QR কোড জেনারেটর টুল থেকে আপনার হোয়াটসঅ্যাপ বা ওয়েবসাইটের QR কোড PNG ডাউনলোড করে কার্ডের QR স্লটে আপলোড করলেই হবে।",
+          en: "Generate your WhatsApp, phone, or website QR in our free QR Code Generator tool, download it, and upload it into the card's QR slot.",
+        },
+      },
+    ],
+    relatedIds: ["qr-code-generator", "visiting-card-maker", "id-card-maker"],
+  },
 ];
 
 export function getToolBySlug(slug: string): ToolDefinition | undefined {

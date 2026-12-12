@@ -118,6 +118,45 @@ export function ToolRenderer({
           subcategories={CORPORATE_SUBCATEGORIES}
         />
       );
+    case "id-card-maker":
+      return (
+        <StudioWorkspace
+          toolId="id-card-maker"
+          toolSlug="id-card-maker"
+          locale={locale}
+          templates={[
+            ...CORPORATE_TEMPLATES.filter((t) => t.id.startsWith("corp-id-") || t.id === "corp-event-pass"),
+            ...CORPORATE_TEMPLATES.filter((t) => !t.id.startsWith("corp-id-") && t.id !== "corp-event-pass"),
+          ]}
+          subcategories={CORPORATE_SUBCATEGORIES}
+        />
+      );
+    case "visiting-card-maker":
+      return (
+        <StudioWorkspace
+          toolId="visiting-card-maker"
+          toolSlug="visiting-card-maker"
+          locale={locale}
+          templates={[
+            ...CORPORATE_TEMPLATES.filter((t) => t.id.startsWith("corp-bcard-") || t.id === "corp-digital-vcard-qr"),
+            ...CORPORATE_TEMPLATES.filter((t) => !t.id.startsWith("corp-bcard-") && t.id !== "corp-digital-vcard-qr"),
+          ]}
+          subcategories={CORPORATE_SUBCATEGORIES}
+        />
+      );
+    case "digital-business-card":
+      return (
+        <StudioWorkspace
+          toolId="digital-business-card"
+          toolSlug="digital-business-card"
+          locale={locale}
+          templates={[
+            ...CORPORATE_TEMPLATES.filter((t) => t.id === "corp-digital-vcard-qr" || t.id.startsWith("corp-bcard-")),
+            ...CORPORATE_TEMPLATES.filter((t) => t.id !== "corp-digital-vcard-qr" && !t.id.startsWith("corp-bcard-")),
+          ]}
+          subcategories={CORPORATE_SUBCATEGORIES}
+        />
+      );
     case "background-remover":
       return <BackgroundRemoverTool locale={locale} />;
     case "cv-maker":

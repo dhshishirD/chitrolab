@@ -26,6 +26,15 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
     listDrafts().then((d) => setDraftCount(d.length));
   }, [currentPath]);
 
+  useEffect(() => {
+    if (!supportOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSupportOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [supportOpen]);
+
   const otherLocale: Locale = locale === "bn" ? "en" : "bn";
   const switchHref = getLocalePath(currentPath, otherLocale);
 
