@@ -233,6 +233,9 @@ export const TOOLS: ToolDefinition[] = [
       "a4 passport photo sheet",
       "4r photo sheet",
       "45x55mm",
+      "nid photo size 300x300",
+      "teletalk photo resize",
+      "national id photo",
     ],
     steps: [
       {
@@ -240,8 +243,8 @@ export const TOOLS: ToolDefinition[] = [
         en: "Upload a well-lit front-facing portrait photo.",
       },
       {
-        bn: "প্রিসেট (পাসপোর্ট 45×55mm, বাংলাদেশি স্ট্যান্ডার্ড 40×50mm, স্ট্যাম্প 20×25mm বা US ভিসা 51×51mm) নির্বাচন করে জুম ও পজিশন ঠিক করুন।",
-        en: "Choose a preset (45×55mm, 40×50mm BD standard, 20×25mm Stamp, or 51×51mm Visa) and adjust zoom & position.",
+        bn: "প্রিসেট (পাসপোর্ট 45×55mm, বাংলাদেশি স্ট্যান্ডার্ড 40×50mm, স্ট্যাম্প 20×25mm, টেলিটক/NID 300×300 বা US ভিসা 51×51mm) নির্বাচন করে জুম ও পজিশন ঠিক করুন।",
+        en: "Choose a preset (45×55mm, 40×50mm BD standard, 20×25mm Stamp, Teletalk/NID 300×300, or 51×51mm Visa) and adjust zoom & position.",
       },
       {
         bn: "সিঙ্গেল ছবি অথবা স্টুডিওতে প্রিন্ট করার জন্য A4 / 4R মাল্টি-কপি শিট (300 DPI) ডাউনলোড করুন।",
@@ -261,6 +264,16 @@ export const TOOLS: ToolDefinition[] = [
       },
       {
         q: {
+          bn: "NID সংশোধন বা সরকারি চাকরির আবেদনের ছবি ও যাচাইয়ের নিয়ম কী?",
+          en: "What are the photo specs for NID correction or govt job (Teletalk) applications?",
+        },
+        a: {
+          bn: "সরকারি চাকরি (Teletalk/BCS) ও অনলাইন আবেদনে সাধারণত 300×300 px (সর্বোচ্চ 100KB) ছবি ও 300×80 px স্বাক্ষর লাগে। স্মার্ট NID কার্ড যাচাই বা সংশোধনের জন্য সর্বদা নির্বাচন কমিশনের অফিসিয়াল পোর্টাল (services.nidw.gov.bd) ব্যবহার করুন।",
+          en: "Bangladesh govt job portals (Teletalk/BCS) require 300×300 px photos (max 100KB) and 300×80 px signatures. For official NID verification or corrections, always use services.nidw.gov.bd.",
+        },
+      },
+      {
+        q: {
           bn: "4R বা A4 শিট ডাউনলোড করে কি সরাসরি দোকানে প্রিন্ট করা যাবে?",
           en: "Can I print the downloaded 4R or A4 sheet directly at a photo lab?",
         },
@@ -270,7 +283,7 @@ export const TOOLS: ToolDefinition[] = [
         },
       },
     ],
-    relatedIds: ["image-compressor", "background-remover", "cv-maker"],
+    relatedIds: ["image-compressor", "signature-cleaner", "cv-maker"],
   },
   {
     id: "qr-code-generator",
@@ -1116,6 +1129,133 @@ export const TOOLS: ToolDefinition[] = [
       },
     ],
     relatedIds: ["qr-code-generator", "visiting-card-maker", "id-card-maker"],
+  },
+  {
+    id: "wedding-card-maker",
+    slug: "wedding-card-maker",
+    category: "design",
+    status: "live",
+    icon: "layout-template",
+    shortTitle: {
+      bn: "বিয়ের দাওয়াত কার্ড মেকার",
+      en: "Wedding Card Maker",
+    },
+    title: {
+      bn: "ফ্রি বিয়ের ও ওয়ালিমা দাওয়াত কার্ড মেকার (বাংলা + হোয়াটসঅ্যাপ ও প্রিন্ট)",
+      en: "Free Online Wedding & Biyer Invitation Card Maker",
+    },
+    seoTitle: {
+      bn: "ফ্রি বিয়ের কার্ড ডিজাইন ও ওয়ালিমা দাওয়াত কার্ড মেকার — চিত্রল্যাব",
+      en: "Free Wedding & Biyer Invitation Card Maker Online (Nikah, Walima, Reception)",
+    },
+    metaDescription: {
+      bn: "মুসলিম নিকাহ ও ওয়ালিমা, হিন্দু বিবাহ ও প্রীতিভোজ এবং আকিকার জন্য সুন্দর বাংলা দাওয়াত কার্ড বানান ফ্রি। হোয়াটসঅ্যাপে শেয়ার ও প্রিন্ট-রেডি ডাউনলোড।",
+      en: "Create Muslim Nikah, Walima, Hindu Biye, and Reception invitation cards free in Bangla & English. WhatsApp 9:16 & print-ready export.",
+    },
+    tagline: {
+      bn: "নিকাহ, ওয়ালিমা, প্রীতিভোজ ও আকিকার জন্য বাংলা ক্যালিগ্রাফিসহ দাওয়াত কার্ড",
+      en: "Nikah, Walima, Biyer & Reception invitation cards with Bangla calligraphy",
+    },
+    searchKeywords: [
+      "wedding invitation card design",
+      "wedding card maker",
+      "biyar card design",
+      "muslim wedding card design",
+      "walima card design",
+      "nikkah card design",
+      "বিয়ের কার্ড ডিজাইন",
+      "দাওয়াত কার্ড বানানো",
+    ],
+    steps: [
+      {
+        bn: "মুসলিম ওয়ালিমা (এমেরাল্ড ও গোল্ড) বা আইভরি প্রীতিভোজ টেমপ্লেট বেছে নিন।",
+        en: "Choose from Muslim Walima (Emerald & Gold) or Ivory Reception templates.",
+      },
+      {
+        bn: "“দ্রুত কার্ড” বা ক্যানভাস থেকে বর-কনের নাম, তারিখ, সময় ও ভেন্যু পরিবর্তন করুন।",
+        en: "Edit couple names, date, time, and venue directly on the canvas or via Quick Fill.",
+      },
+      {
+        bn: "হাই-রেজোলিউশন PNG (2x) ডাউনলোড করে হোয়াটসঅ্যাপে পাঠান অথবা প্রিন্ট করুন।",
+        en: "Export crisp 2x PNG for instant WhatsApp invitations or local printing.",
+      },
+    ],
+    faqs: [
+      {
+        q: {
+          bn: "হোয়াটসঅ্যাপে পাঠানোর জন্য কি আলাদা মোবাইল সাইজের বিয়ের কার্ড আছে?",
+          en: "Is there a vertical WhatsApp-ready wedding invitation format?",
+        },
+        a: {
+          bn: "হ্যাঁ, আমাদের মুসলিম ওয়ালিমা কার্ডটি 1080×1920 px (9:16) মোবাইল স্ক্রিন অনুপাতে তৈরি, যা হোয়াটসঅ্যাপ ও মেসেঞ্জারে ফুল-স্ক্রিন দেখা যায়।",
+          en: "Yes, our Muslim Walima template uses a 1080×1920 px (9:16) vertical layout tailored for WhatsApp and Messenger.",
+        },
+      },
+    ],
+    relatedIds: ["birthday-card-maker", "qr-code-generator", "bangla-photocard-maker"],
+  },
+  {
+    id: "birthday-card-maker",
+    slug: "birthday-card-maker",
+    category: "design",
+    status: "live",
+    icon: "smile-plus",
+    shortTitle: {
+      bn: "জন্মদিন ও শুভেচ্ছা কার্ড",
+      en: "Birthday & Greeting Card",
+    },
+    title: {
+      bn: "ফ্রি জন্মদিন, অ্যানিভার্সারি ও শোক/দোয়া কার্ড মেকার (ছবি ও নামসহ)",
+      en: "Free Birthday, Anniversary & Condolence Card Maker",
+    },
+    seoTitle: {
+      bn: "ছবি ও নামসহ ফ্রি জন্মদিনের শুভেচ্ছা কার্ড মেকার — চিত্রল্যাব",
+      en: "Free Birthday Wish Card Maker with Photo & Name Online",
+    },
+    metaDescription: {
+      bn: "ছবি ও নাম বসিয়ে ১ মিনিটে জন্মদিনের শুভেচ্ছা কার্ড, বিবাহবার্ষিকী, ঈদ শুভেচ্ছা ও শোক সংবাদ/দোয়া কার্ড তৈরি করুন সম্পূর্ণ ফ্রি।",
+      en: "Create personalized birthday wish cards with photo and name, anniversary greetings, and condolence/doa cards free — no watermark.",
+    },
+    tagline: {
+      bn: "ছবি ও নামসহ জন্মদিন, বিবাহবার্ষিকী, অভিনন্দন ও শোক সংবাদ কার্ড",
+      en: "Photo & name birthday cards, anniversaries, congratulations, and condolence cards",
+    },
+    searchKeywords: [
+      "birthday card design",
+      "birthday card maker",
+      "birthday card maker online free",
+      "birthday card maker with photo",
+      "condolence card",
+      "জন্মদিনের শুভেচ্ছা কার্ড",
+      "শোক সংবাদ কার্ড",
+    ],
+    steps: [
+      {
+        bn: "জন্মদিন, ঈদ শুভেচ্ছা বা শোক সংবাদ/দোয়া কার্ড টেমপ্লেট বেছে নিন।",
+        en: "Select a Birthday, Festive Greeting, or Condolence/Doa card template.",
+      },
+      {
+        bn: "ছবি আপলোড করুন এবং নাম ও শুভেচ্ছা বার্তা নিজের মতো লিখুন।",
+        en: "Upload the portrait photo and customize the name and message.",
+      },
+      {
+        bn: "ওয়াটারমার্ক ছাড়া 2x HD PNG ডাউনলোড করে ফেসবুক বা হোয়াটসঅ্যাপে শেয়ার করুন।",
+        en: "Download watermark-free 2x HD PNG and share directly on Facebook or WhatsApp.",
+      },
+    ],
+    faqs: [
+      {
+        q: {
+          bn: "জন্মদিনের কার্ডে কি ব্যাকগ্রাউন্ড রিমুভ করে ছবি বসানো যাবে?",
+          en: "Can I remove the photo background before placing it on the birthday card?",
+        },
+        a: {
+          bn: "হ্যাঁ, এডিটরে ছবি সিলেক্ট করে “ব্যাকগ্রাউন্ড সরান (ফ্রি)” বাটনে ক্লিক করলেই স্বচ্ছ কাটআউট তৈরি হয়ে যাবে।",
+          en: "Yes, select any photo on the canvas and click “Remove Background (Free)” to create a clean cutout right inside the editor.",
+        },
+      },
+    ],
+    relatedIds: ["wedding-card-maker", "bangla-photocard-maker", "background-remover"],
   },
 ];
 

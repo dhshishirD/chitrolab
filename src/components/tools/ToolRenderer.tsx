@@ -157,6 +157,32 @@ export function ToolRenderer({
           subcategories={CORPORATE_SUBCATEGORIES}
         />
       );
+    case "wedding-card-maker":
+      return (
+        <StudioWorkspace
+          toolId="wedding-card-maker"
+          toolSlug="wedding-card-maker"
+          locale={locale}
+          templates={[
+            ...PHOTOCARD_TEMPLATES.filter((t) => t.id.startsWith("pc-wedding-")),
+            ...PHOTOCARD_TEMPLATES.filter((t) => t.subcategory === "greeting" && !t.id.startsWith("pc-wedding-")),
+          ]}
+          subcategories={PHOTOCARD_SUBCATEGORIES}
+        />
+      );
+    case "birthday-card-maker":
+      return (
+        <StudioWorkspace
+          toolId="birthday-card-maker"
+          toolSlug="birthday-card-maker"
+          locale={locale}
+          templates={[
+            ...PHOTOCARD_TEMPLATES.filter((t) => t.id.includes("birthday") || t.id.includes("condolence") || t.subcategory === "greeting" || t.subcategory === "islamic"),
+            ...PHOTOCARD_TEMPLATES.filter((t) => t.subcategory !== "greeting" && t.subcategory !== "islamic"),
+          ]}
+          subcategories={PHOTOCARD_SUBCATEGORIES}
+        />
+      );
     case "background-remover":
       return <BackgroundRemoverTool locale={locale} />;
     case "cv-maker":
