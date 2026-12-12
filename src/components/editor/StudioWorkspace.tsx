@@ -99,12 +99,21 @@ export function StudioWorkspace({
   const [saveNotice, setSaveNotice] = useState<string>("");
   const [exporting, setExporting] = useState(false);
 
-  // Load canvas fonts stylesheet & existing IndexedDB drafts on mount
+  // Load canvas fonts stylesheet, existing IndexedDB drafts, and optional #tpl=hash
   useEffect(() => {
     ensureCanvasFontsStylesheet();
     listDrafts(toolId).then(setDrafts);
     setBrandKit(loadBrandKit());
-  }, [toolId]);
+
+    if (typeof window !== "undefined" && window.location.hash.startsWith("#tpl=")) {
+      const targetId = decodeURIComponent(window.location.hash.slice(5));
+      const matched = templates.find((t) => t.id === targetId);
+      if (matched) {
+        setDoc(cloneDoc(matched));
+        setSatireBadge(matched.safety.defaultSatireBadge);
+      }
+    }
+  }, [toolId, templates]);
 
   const filteredTemplates = useMemo(() => {
     if (activeSubcat === "all") return templates;
