@@ -13,10 +13,13 @@ import {
   Copy,
   Download,
   FilePlus2,
+  FileSpreadsheet,
   FolderOpen,
   ImagePlus,
+  Printer,
   Redo2,
   Scissors,
+  Share2,
   SlidersHorizontal,
   Smile,
   Square,
@@ -27,6 +30,7 @@ import {
 import { BANGLA_FONTS } from "@/config/fonts";
 import { toBanglaDigits, type Locale } from "@/i18n/types";
 import { ensureCanvasFontsStylesheet, ensureFontsLoaded } from "@/lib/editor/fonts-loader";
+import { exportBulkIdSheetPdf, exportPrintReadyPdf, parseBulkIdCsv } from "@/lib/editor/print-pdf";
 import type {
   CanvasLayer,
   ImageSlotLayer,
@@ -106,6 +110,12 @@ export function StudioWorkspace({
   const [exporting, setExporting] = useState(false);
   const [removingBg, setRemovingBg] = useState(false);
   const [bgStatus, setBgStatus] = useState<string>("");
+  const [showShareBar, setShowShareBar] = useState(false);
+  const [showBulkCsv, setShowBulkCsv] = useState(false);
+  const [bulkCsvText, setBulkCsvText] = useState(
+    "Name, Role, ID, Blood\nতানভীর আহমেদ, বিজ্ঞান বিভাগ, DMC-2026-01, B+\nনুসরাত জাহান, মানবিক বিভাগ, DMC-2026-02, O+\nরাশেদুল ইসলাম, বাণিজ্য বিভাগ, DMC-2026-03, A+"
+  );
+  const [bulkExporting, setBulkExporting] = useState(false);
 
   async function handleRemoveSlotBg(layer: ImageSlotLayer) {
     if (!layer.src || removingBg) return;
@@ -426,6 +436,41 @@ export function StudioWorkspace({
       document.body.removeChild(a);
 
       recordToolUsage(toolId, toolSlug);
+      setShowShareBar(true);
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  async function handleExportPrintPdf() {
+    const stage = stageRef.current;
+    if (!stage) return;
+    setExporting(true);
+    setSelectedId(null);
+    try {
+      const usedFonts = doc.layers
+        .filter((l): l is TextLayer => l.type === "text")
+        .map((l) => l.fontFamily);
+      await ensureFontsLoaded(usedFonts);
+      if (typeof document !== "undefined" && "fonts" in document) {
+        await document.fonts.ready;
+      }
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      const displayScale = stage.scaleX() || 1;
+      const safeScale = Math.min(3, Math.max(2, 2400 / Math.max(doc.canvas.width, doc.canvas.height)));
+      const dataUrl = stage.toDataURL({
+        pixelRatio: safeScale / displayScale,
+        mimeType: "image/png",
+        quality: 1,
+      });
+      await exportPrintReadyPdf(
+        dataUrl,
+        doc.canvas.width,
+        doc.canvas.height,
+        `chitrolab-${doc.id}-print-bleed.pdf`
+      );
+      recordToolUsage(toolId, toolSlug);
+      setShowShareBar(true);
     } finally {
       setExporting(false);
     }
@@ -510,6 +555,21 @@ export function StudioWorkspace({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{isBn ? "দ্রুত কার্ড" : "Quick Fill"}</span>
             </button>
+            {(toolId === "id-card-maker" || toolId === "corporate-branding") && (
+              <button
+                type="button"
+                id="btn-toggle-bulk-csv"
+                onClick={() => setShowBulkCsv((v) => !v)}
+                className={`px-3 py-1.5 rounded-lg text-xs inline-flex items-center gap-1.5 cursor-pointer border ${
+                  showBulkCsv
+                    ? "bg-[#0d5c54] text-white border-[#0d5c54]"
+                    : "btn-secondary"
+                }`}
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span>{isBn ? "বাল্ক CSV → A4 শিট" : "Bulk CSV → A4 Sheet"}</span>
+              </button>
+            )}
             <button
               type="button"
               id="btn-toggle-brand-kit"
@@ -1010,8 +1070,108 @@ export function StudioWorkspace({
               >
                 <span>JPG (2x)</span>
               </button>
+              <button
+                type="button"
+                id="btn-export-print-pdf"
+                disabled={exporting}
+                onClick={handleExportPrintPdf}
+                className="btn-secondary px-3 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                title={isBn ? "৩ মিমি ব্লিড ও ক্রপ মার্কসহ প্রিন্ট PDF" : "Print-Ready PDF with 3mm bleed & crop marks"}
+              >
+                <Printer className="w-3.5 h-3.5 text-[#0f766e]" />
+                <span>{isBn ? "প্রিন্ট PDF (Bleed)" : "Print PDF (Bleed)"}</span>
+              </button>
             </div>
           </div>
+
+          {/* Bulk CSV -> A4 Printable ID Sheet Drawer */}
+          {showBulkCsv && (
+            <div className="studio-card rounded-2xl p-4 space-y-3 bg-[#faf8f4] border border-[#e5e1d8]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-xs sm:text-sm font-bold text-[#141817]">
+                    {isBn
+                      ? "বাল্ক CSV থেকে A4 প্রিন্টেবল আইডি কার্ড শিট (PDF)"
+                      : "Bulk CSV → A4 Printable ID Card Sheet (PDF)"}
+                  </h3>
+                  <p className="text-[11px] text-[#52525b]">
+                    {isBn
+                      ? "প্রতি লাইনে: নাম, পদবী/বিভাগ, আইডি নং, রক্তের গ্রুপ (কমা দিয়ে)"
+                      : "Format per line: Name, Role/Dept, ID No, Blood Group"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  id="btn-export-bulk-pdf"
+                  disabled={bulkExporting}
+                  onClick={async () => {
+                    const rows = parseBulkIdCsv(bulkCsvText);
+                    if (rows.length === 0) return;
+                    setBulkExporting(true);
+                    try {
+                      await exportBulkIdSheetPdf(rows, doc, `chitrolab-bulk-id-sheet.pdf`);
+                      setShowShareBar(true);
+                    } finally {
+                      setBulkExporting(false);
+                    }
+                  }}
+                  className="btn-primary px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5" />
+                  <span>
+                    {bulkExporting
+                      ? isBn
+                        ? "PDF তৈরি হচ্ছে..."
+                        : "Generating PDF..."
+                      : isBn
+                      ? `A4 শিট ডাউনলোড (${parseBulkIdCsv(bulkCsvText).length}টি)`
+                      : `Download A4 PDF (${parseBulkIdCsv(bulkCsvText).length})`}
+                  </span>
+                </button>
+              </div>
+              <textarea
+                rows={4}
+                value={bulkCsvText}
+                onChange={(e) => setBulkCsvText(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl border border-[#cfc9bc] bg-white text-xs font-mono text-[#141817] focus:border-[#0d5c54] outline-none"
+              />
+            </div>
+          )}
+
+          {/* Post-Export 1-Click Social Share Loop */}
+          {showShareBar && (
+            <div className="rounded-2xl p-3.5 bg-[#eef7f5] border border-[#cde8e2] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[#065f46]">
+                <Share2 className="w-4 h-4 shrink-0" />
+                <span>
+                  {isBn
+                    ? "ডিজাইন ডাউনলোড সম্পন্ন! বন্ধুদের সাথে শেয়ার করুন:"
+                    : "Exported cleanly! Share ChitroLab with your team:"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(
+                    isBn
+                      ? "চিত্রল্যাবে ফ্রি বাংলা ডিজাইন ও প্রিন্ট-রেডি কার্ড বানান — ওয়াটারমার্ক নেই! https://chitrolab.pages.dev"
+                      : "Design free watermark-free cards & posters on ChitroLab: https://chitrolab.pages.dev"
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0d5c54] text-white hover:bg-[#094740]"
+                >
+                  {isBn ? "হোয়াটসঅ্যাপে শেয়ার" : "Share on WhatsApp"}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowShareBar(false)}
+                  className="text-xs text-[#52525b] hover:text-[#18181b] px-2 py-1 cursor-pointer"
+                >
+                  {isBn ? "বন্ধ করুন" : "Dismiss"}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right / Bottom: Layer & Property Inspector */}
