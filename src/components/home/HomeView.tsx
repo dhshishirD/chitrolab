@@ -25,13 +25,84 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { getLocalePath, type Locale } from "@/i18n/types";
 import { getRecentTools, type RecentToolUsage } from "@/lib/storage/recent";
 import { CORPORATE_TEMPLATES } from "@/data/templates/corporate";
+import { PHOTOCARD_TEMPLATES } from "@/data/templates/photocards";
 import { TemplateThumbnail } from "@/components/editor/TemplateThumbnail";
 import { ToolIcon } from "@/components/ui/ToolIcon";
 
 const QUICK_SEARCH_CHIPS: Record<Locale, string[]> = {
-  bn: ["বিজনেস কার্ড", "ক্যাশ মেমো", "লোগো", "ফটোকার্ড", "মিম", "100kb", "বিজয়"],
-  en: ["business card", "cash memo", "logo", "photocard", "meme", "100kb", "bijoy"],
+  bn: ["আইডি কার্ড", "বিজনেস কার্ড", "ফটোকার্ড", "বিয়ের কার্ড", "মিম", "300x300", "বিজয়"],
+  en: ["id card", "visiting card", "photocard", "wedding", "meme", "300x300", "bijoy"],
 };
+
+const HERO_SHOWCASE_ITEMS = [
+  {
+    id: "pc-news-tv-breaking",
+    source: "photocard" as const,
+    href: "/bangla-photocard-maker/#tpl=pc-news-tv-breaking",
+    badge: { bn: "নিউজ কার্ড", en: "TV News" },
+    title: { bn: "ব্রেকিং নিউজ ফটোকার্ড", en: "TV Breaking News" },
+  },
+  {
+    id: "pc-quote-circle-cutout",
+    source: "photocard" as const,
+    href: "/bangla-photocard-maker/#tpl=pc-quote-circle-cutout",
+    badge: { bn: "উক্তি ও কাটআউট", en: "Quote Cutout" },
+    title: { bn: "সার্কেল পোর্ট্রেট উক্তি", en: "Circle Quote Card" },
+  },
+  {
+    id: "corp-id-student-academic",
+    source: "corporate" as const,
+    href: "/id-card-maker/#tpl=corp-id-student-academic",
+    badge: { bn: "আইডি কার্ড", en: "ID Card" },
+    title: { bn: "শিক্ষার্থী আইডি কার্ড", en: "Student ID Card" },
+  },
+  {
+    id: "corp-bcard-doctor-luxury",
+    source: "corporate" as const,
+    href: "/visiting-card-maker/#tpl=corp-bcard-doctor-luxury",
+    badge: { bn: "ভিজিটিং কার্ড", en: "Visiting Card" },
+    title: { bn: "ডাক্তার ও ব্যবসা কার্ড", en: "Doctor Visiting Card" },
+  },
+];
+
+const PILLAR_STUDIOS = [
+  {
+    slug: "/bangla-photocard-maker",
+    icon: "palette" as const,
+    title: { bn: "নিউজ ও উক্তি ফটোকার্ড", en: "News & Quote Photocards" },
+    desc: { bn: "টিভি, পত্রিকা, পোল ও ডিপি ফ্রেম", en: "TV, Newspaper, Polls & DP Frames" },
+  },
+  {
+    slug: "/id-card-maker",
+    icon: "id-card" as const,
+    title: { bn: "আইডি কার্ড + বাল্ক CSV", en: "ID Cards + Bulk CSV" },
+    desc: { bn: "স্কুল, অফিস, প্রেস ও A4 প্রিন্ট শিট", en: "Student, Office, Press & A4 PDF" },
+  },
+  {
+    slug: "/visiting-card-maker",
+    icon: "credit-card" as const,
+    title: { bn: "ভিজিটিং ও বিজনেস কার্ড", en: "Visiting & Business Cards" },
+    desc: { bn: "৩০০ DPI ও ৩ মিমি ব্লিড প্রিন্ট PDF", en: "300 DPI + 3mm Bleed Print PDF" },
+  },
+  {
+    slug: "/digital-business-card",
+    icon: "sparkles" as const,
+    title: { bn: "ডিজিটাল QR কার্ড (9:16)", en: "Digital QR Card (9:16)" },
+    desc: { bn: "হোয়াটসঅ্যাপ ও vCard শেয়ার", en: "WhatsApp-ready mobile vCard" },
+  },
+  {
+    slug: "/wedding-card-maker",
+    icon: "award" as const,
+    title: { bn: "বিয়ে ও ওয়ালিমা কার্ড", en: "Wedding & Biyer Cards" },
+    desc: { bn: "নিকাহ, প্রীতিভোজ ও ক্যালিগ্রাফি", en: "Nikah, Walima & Reception invites" },
+  },
+  {
+    slug: "/birthday-card-maker",
+    icon: "file-text" as const,
+    title: { bn: "জন্মদিন, দোয়া ও মিম", en: "Birthday, Doa & Memes" },
+    desc: { bn: "ছবি-নামসহ শুভেচ্ছা ও ভাইরাল মিম", en: "Photo wishes, Shok & Bangla Memes" },
+  },
+];
 
 const CORPORATE_QUICK_ITEMS = [
   {
@@ -156,26 +227,49 @@ export function HomeView({ locale }: { locale: Locale }) {
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6">
-      {/* Executive Bespoke Studio Hero */}
-      <section className="pt-8 pb-10 sm:pt-12 sm:pb-12 border-b border-[#e5e1d8]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#0d5c54] mb-3">
+      {/* Visual-First Executive Hero */}
+      <section className="pt-7 pb-10 sm:pt-10 sm:pb-12 border-b border-[#e5e1d8]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eef7f5] border border-[#cde8e2] text-xs font-semibold text-[#0d5c54]">
+              <span>
                 {isBn
-                  ? "বাংলাদেশি কর্পোরেট ব্র্যান্ডিং ও ডিজাইন স্টুডিও"
-                  : "Bangladesh Corporate Branding & Design Studio"}
-              </p>
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-[#141817] leading-[1.18]">
-                {t.hero.headline}
+                  ? "১০০% ফ্রি · ওয়াটারমার্ক নেই · লগইন ছাড়াই"
+                  : "100% Free · Zero Watermark · No Login"}
+              </span>
+            </div>
+
+            <div>
+              <h1 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight text-[#141817] leading-[1.2]">
+                {isBn
+                  ? "ফটোকার্ড, আইডি কার্ড ও ভিজিটিং কার্ড বানান ১ মিনিটে"
+                  : "Design Photocards, ID Cards & Visiting Cards in 1 Minute"}
               </h1>
-              <p className="mt-4 text-base text-[#4a524f] leading-relaxed max-w-xl">
-                {t.hero.subheadline}
+              <p className="mt-3 text-sm sm:text-base text-[#4a524f] leading-relaxed max-w-xl">
+                {isBn
+                  ? "বাংলা নিউজ ফটোকার্ড, উক্তি, ডিপি ফ্রেম, অফিস/স্কুল আইডি, বিয়ের দাওয়াত, পাসপোর্ট ছবি ও PDF টুলস — সব এক জায়গায় সরাসরি ব্রাউজারে।"
+                  : "Bangla news photocards, quotes, DP frames, office & student IDs, wedding invites, passport photos & PDF tools — directly in your browser."}
               </p>
             </div>
 
+            <div className="flex flex-wrap items-center gap-2.5">
+              <Link
+                href={getLocalePath("/templates", locale)}
+                className="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <span>{isBn ? "সব টেমপ্লেট দেখুন (৬৮টি)" : "Explore Templates (68)"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href={getLocalePath("/bangla-photocard-maker", locale)}
+                className="btn-secondary px-4 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-1.5"
+              >
+                <span>{isBn ? "ফটোকার্ড বানান" : "Open Card Studio"}</span>
+              </Link>
+            </div>
+
             {/* Search Bar */}
-            <div className="mt-7">
+            <div className="pt-1">
               <div className="relative">
                 <Search
                   className="w-5 h-5 text-[#707875] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -187,7 +281,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t.hero.searchPlaceholder}
-                  className="w-full pl-12 pr-11 py-3.5 text-sm sm:text-base bg-white border border-[#cfc9bc] rounded-lg text-[#141817] placeholder:text-[#707875] focus:border-[#0d5c54] focus:ring-2 focus:ring-[#0d5c54]/12 outline-none transition-all"
+                  className="w-full pl-12 pr-11 py-3 text-sm sm:text-base bg-white border border-[#cfc9bc] rounded-xl text-[#141817] placeholder:text-[#707875] focus:border-[#0d5c54] focus:ring-2 focus:ring-[#0d5c54]/12 outline-none transition-all"
                   aria-label={t.hero.searchPlaceholder}
                 />
                 {query && (
@@ -202,7 +296,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                 )}
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs">
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
                 <span className="text-[#707875] font-medium mr-1">
                   {t.hero.searchTryExamples}
                 </span>
@@ -214,7 +308,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                       setCategory("all");
                       setQuery(chip);
                     }}
-                    className="px-2.5 py-1 rounded bg-white border border-[#e5e1d8] text-[#4a524f] hover:border-[#0d5c54] hover:text-[#0d5c54] transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-full bg-white border border-[#e5e1d8] text-[#4a524f] hover:border-[#0d5c54] hover:text-[#0d5c54] transition-colors cursor-pointer"
                   >
                     {chip}
                   </button>
@@ -223,78 +317,80 @@ export function HomeView({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          {/* Right: Executive Studio Summary Panel */}
-          <div className="lg:col-span-5 bg-[#141817] text-[#faf8f4] rounded-xl p-6 sm:p-7 flex flex-col justify-between border border-[#272c2a]">
-            <div>
-              <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/10">
-                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#99f6e4]">
-                  {isBn ? "ব্র্যান্ড কিট ও প্রিন্ট স্যুট" : "Brand Kit & Print Suite"}
-                </span>
-                <span className="text-xs font-medium text-[#faf8f4]/75">
-                  {isBn ? "০৳ · লগইন ছাড়া" : "Free · No Login"}
-                </span>
-              </div>
-
-              <h2 className="mt-4 text-xl font-bold leading-snug text-white">
-                {isBn
-                  ? "আপনার ব্যবসার সম্পূর্ণ ব্র্যান্ডিং ও প্রিন্ট এখন এক জায়গায়"
-                  : "Complete corporate branding & print templates in one workspace"}
-              </h2>
-              <p className="mt-2 text-sm text-[#d4d4d8] leading-relaxed">
-                {isBn
-                  ? "লোগো, রঙ ও পছন্দের বাংলা-ইংরেজি ফন্ট একবার সেভ করুন—বিজনেস কার্ড, আইডি কার্ড, ক্যাশ মেমো, ইনভয়েস ও লেটারহেডে অটো বসে যাবে।"
-                  : "Save your logo, colors, and preferred Bangla/English font once—apply automatically to Business Cards, ID Cards, Cash Memos & Invoices."}
-              </p>
-
-              <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
-                <div className="rounded-lg bg-white/5 border border-white/10 py-2.5 px-2">
-                  <div className="text-lg font-bold text-[#5eead4]">
-                    {isBn ? "১৩টি" : "13"}
-                  </div>
-                  <div className="text-[11px] text-[#d4d4d8]">
-                    {isBn ? "ফ্রি টুল" : "Free Tools"}
-                  </div>
-                </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 py-2.5 px-2">
-                  <div className="text-lg font-bold text-[#5eead4]">
-                    {isBn ? "১৬টি" : "16"}
-                  </div>
-                  <div className="text-[11px] text-[#d4d4d8]">
-                    {isBn ? "প্রিন্ট কিট" : "Print Kits"}
-                  </div>
-                </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 py-2.5 px-2">
-                  <div className="text-lg font-bold text-[#5eead4]">
-                    {isBn ? "১৯টি" : "19"}
-                  </div>
-                  <div className="text-[11px] text-[#d4d4d8]">
-                    {isBn ? "জনপ্রিয় ফন্ট" : "Popular Fonts"}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 flex flex-col sm:flex-row gap-2.5">
-              <Link
-                href={getLocalePath("/corporate-branding", locale)}
-                className="flex-1 bg-[#0d5c54] hover:bg-[#0f6d63] text-white font-semibold py-2.5 px-4 rounded-lg text-sm inline-flex items-center justify-center gap-2 transition-colors border border-[#147a70]"
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>{isBn ? "কর্পোরেট স্টুডিও খুলুন" : "Open Brand Studio"}</span>
-              </Link>
-              <Link
-                href={getLocalePath("/templates", locale)}
-                className="bg-white/10 hover:bg-white/15 text-white font-medium py-2.5 px-4 rounded-lg text-sm inline-flex items-center justify-center gap-1.5 transition-colors border border-white/15"
-              >
-                <span>{isBn ? "সব টেমপ্লেট" : "Templates"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+          {/* Right: Live 2x2 Visual Poster Showcase (Immediate Understanding) */}
+          <div className="lg:col-span-6">
+            <div className="grid grid-cols-2 gap-3.5">
+              {HERO_SHOWCASE_ITEMS.map((item) => {
+                const tpl =
+                  item.source === "photocard"
+                    ? PHOTOCARD_TEMPLATES.find((p) => p.id === item.id)
+                    : CORPORATE_TEMPLATES.find((c) => c.id === item.id);
+                return (
+                  <Link
+                    key={item.id}
+                    href={getLocalePath(item.href, locale)}
+                    className="bg-white rounded-2xl border border-[#e5e1d8] p-2.5 shadow-xs hover:shadow-md transition-all group"
+                  >
+                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#141817] border border-[#e5e1d8]">
+                      {tpl && <TemplateThumbnail doc={tpl} className="w-full h-full" />}
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-1.5 px-0.5">
+                      <span className="text-xs font-bold text-[#141817] truncate group-hover:text-[#0d5c54]">
+                        {item.title[locale]}
+                      </span>
+                      <span className="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#eef7f5] text-[#0d5c54]">
+                        {item.badge[locale]}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Dedicated Corporate Branding & Print Suite Showcase (Above Main Grid) */}
+      {/* 6 Dedicated Design Studios (What Do You Want to Create Today?) */}
+      {!query && (
+        <section aria-labelledby="pillars-heading" className="py-8 border-b border-[#e5e1d8]">
+          <div className="flex items-end justify-between gap-3 mb-4">
+            <div>
+              <h2 id="pillars-heading" className="text-lg sm:text-xl font-bold text-[#141817]">
+                {isBn ? "আজ কী ডিজাইন করতে চান?" : "What Do You Want to Create Today?"}
+              </h2>
+              <p className="text-xs sm:text-sm text-[#4a524f]">
+                {isBn
+                  ? "প্রতিটি স্টুডিওতে বাংলা ফন্ট, ১-ক্লিক ব্যাকগ্রাউন্ড রিমুভ ও HD ডাউনলোড ফ্রি"
+                  : "Every studio includes Bangla fonts, 1-click background removal & HD export free"}
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {PILLAR_STUDIOS.map((studio) => (
+              <Link
+                key={studio.slug}
+                href={getLocalePath(studio.slug, locale)}
+                className="bg-white rounded-xl border border-[#e5e1d8] p-4 flex items-center justify-between gap-3 hover:border-[#0d5c54] hover:shadow-xs transition-all group"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#eef7f5] flex items-center justify-center shrink-0">
+                    <CorporateItemIcon name={studio.icon} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#141817] group-hover:text-[#0d5c54] truncate">
+                      {studio.title[locale]}
+                    </div>
+                    <div className="text-xs text-[#52525b] truncate">{studio.desc[locale]}</div>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 text-[#707875] group-hover:text-[#0d5c54] shrink-0" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Dedicated Corporate Branding & Print Suite Showcase */}
       {!query && (
         <section
           aria-labelledby="corporate-suite-heading"
@@ -320,7 +416,7 @@ export function HomeView({ locale }: { locale: Locale }) {
               href={getLocalePath("/corporate-branding", locale)}
               className="text-sm font-semibold text-[#0d5c54] hover:underline inline-flex items-center gap-1 shrink-0"
             >
-              <span>{isBn ? "সব ১৬টি কর্পোরেট টেমপ্লেট" : "View all 16 templates"}</span>
+              <span>{isBn ? "সব ২০টি কর্পোরেট টেমপ্লেট" : "View all 20 templates"}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
