@@ -232,7 +232,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         x: 36,
         y: 52,
         width: 566,
-        text: "আপনার প্রতিষ্ঠানের নাম",
+        text: "ঢাকা প্রিন্ট অ্যান্ড ডিজাইন লি.",
         fontFamily: "Hind Siliguri",
         fontSize: 34,
         fontWeight: 700,
@@ -459,6 +459,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 140,
         fit: "contain",
         cornerRadius: 12,
+        transparentBg: true,
         src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
@@ -469,7 +470,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         x: 210,
         y: 48,
         width: 790,
-        text: "আপনার প্রতিষ্ঠানের নাম",
+        text: "ঢাকা প্রিন্ট অ্যান্ড ডিজাইন লি.",
         fontFamily: "Baloo Da 2",
         fontSize: 52,
         fontWeight: 800,
@@ -592,7 +593,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "billing",
     tags: ["invoice", "bill", "a4", "ইনভয়েস"],
     name: { bn: "কর্পোরেট ইনভয়েস (A4 বিল)", en: "Corporate Invoice (A4)" },
-    canvas: { width: 1240, height: 1754, background: "#ffffff" },
+    canvas: { width: 1240, height: 1754, background: "#ffffff", gradient: { from: "#ffffff", to: "#faf9f6", angle: 180 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -605,6 +606,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 160,
         fit: "contain",
         cornerRadius: 12,
+        transparentBg: true,
         src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
@@ -615,7 +617,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         x: 270,
         y: 80,
         width: 550,
-        text: "আপনার কোম্পানির নাম",
+        text: "বেঙ্গল ক্রিয়েটিভ লি.",
         fontFamily: "Plus Jakarta Sans",
         fontSize: 42,
         fontWeight: 800,
@@ -708,7 +710,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "office",
     tags: ["letterhead", "pad", "a4", "লেটারহেড"],
     name: { bn: "কোম্পানি লেটারহেড / অফিসিয়াল প্যাড", en: "Company Letterhead (A4)" },
-    canvas: { width: 1240, height: 1754, background: "#ffffff" },
+    canvas: { width: 1240, height: 1754, background: "#ffffff", gradient: { from: "#ffffff", to: "#faf9f6", angle: 180 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -731,6 +733,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 150,
         fit: "contain",
         cornerRadius: 12,
+        transparentBg: true,
         src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
@@ -816,7 +819,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "office",
     tags: ["notice", "circular", "school", "অফিস নোটিশ"],
     name: { bn: "অফিস / স্কুল নোটিশ ও সার্কুলার", en: "Official Notice / Circular (A4)" },
-    canvas: { width: 1240, height: 1754, background: "#ffffff" },
+    canvas: { width: 1240, height: 1754, background: "#ffffff", gradient: { from: "#ffffff", to: "#faf9f6", angle: 180 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -904,7 +907,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "office",
     tags: ["certificate", "award", "সার্টিফিকেট"],
     name: { bn: "প্রশংসাপত্র / ট্রেনিং সার্টিফিকেট", en: "Certificate of Achievement" },
-    canvas: { width: 1754, height: 1240, background: "#faf8f4" },
+    canvas: { width: 1754, height: 1240, background: "#faf8f4", gradient: { from: "#ffffff", to: "#f5efe2", angle: 135 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1282,6 +1285,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 120,
         fit: "contain",
         cornerRadius: 10,
+        transparentBg: true,
         src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "লোগো", en: "Logo" },
       },
@@ -1408,7 +1412,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "print",
     tags: ["banner", "standee", "roll-up", "ব্যানার"],
     name: { bn: "শপ / ইভেন্ট রোল-আপ স্ট্যান্ডি ব্যানার", en: "Shop / Event Roll-Up Standee" },
-    canvas: { width: 800, height: 1800, background: "#0d5c54" },
+    canvas: { width: 800, height: 1800, background: "#0d5c54", gradient: { from: "#042f2e", to: "#0d5c54", angle: 165 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1421,6 +1425,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 220,
         fit: "contain",
         cornerRadius: 16,
+        transparentBg: true,
         src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "কোম্পানি লোগো", en: "Company Logo" },
       },
@@ -1431,7 +1436,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         x: 48,
         y: 350,
         width: 704,
-        text: "আপনার প্রতিষ্ঠানের নাম",
+        text: "ঢাকা প্রিন্ট অ্যান্ড ডিজাইন লি.",
         fontFamily: "Baloo Da 2",
         fontSize: 64,
         fontWeight: 800,
@@ -1497,7 +1502,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "cards",
     tags: ["id card", "student id", "college", "school", "আইডি কার্ড", "শিক্ষার্থী"],
     name: { bn: "শিক্ষার্থী আইডি কার্ড (একাডেমিক নেভি ও গোল্ড)", en: "Student Academic ID Card (Navy & Gold)" },
-    canvas: { width: 638, height: 1012, background: "#ffffff" },
+    canvas: { width: 638, height: 1012, background: "#ffffff", gradient: { from: "#ffffff", to: "#f8fafc", angle: 180 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1665,7 +1670,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
     subcategory: "cards",
     tags: ["id card", "press", "journalist", "ngo", "office id", "প্রেস আইডি"],
     name: { bn: "প্রেস, মিডিয়া ও কর্পোরেট এক্সিকিউটিভ আইডি", en: "Press, Media & Executive ID Card" },
-    canvas: { width: 638, height: 1012, background: "#ffffff" },
+    canvas: { width: 638, height: 1012, background: "#ffffff", gradient: { from: "#ffffff", to: "#f8fafc", angle: 180 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1880,6 +1885,7 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
         height: 170,
         fit: "contain",
         cornerRadius: 20,
+        transparentBg: true,
         src: "/samples/brand-mark.svg",
         placeholderLabel: { bn: "চেম্বার লোগো", en: "Clinic Logo" },
       },

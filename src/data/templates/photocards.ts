@@ -17,7 +17,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["news", "breaking", "photocard", "নিউজ"],
     name: { bn: "ব্রেকিং নিউজ লাল ফটোকার্ড", en: "Breaking News Red Card" },
-    canvas: { width: 1080, height: 1080, background: "#0f172a" },
+    canvas: { width: 1080, height: 1080, background: "#0f172a", gradient: { from: "#090d16", to: "#1e293b", angle: 145 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: true, defaultSatireBadge: false },
     layers: [
       {
@@ -247,7 +247,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "quote",
     tags: ["quote", "minimal", "ukti"],
     name: { bn: "মিনিমাল বাংলা উক্তি কার্ড", en: "Minimal Bangla Quote Card" },
-    canvas: { width: 1080, height: 1080, background: "#faf9f6" },
+    canvas: { width: 1080, height: 1080, background: "#faf9f6", gradient: { from: "#ffffff", to: "#f3efe6", angle: 135 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -419,7 +419,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "islamic",
     tags: ["islamic", "jumma", "dua", "জুম্মা"],
     name: { bn: "জুম্মা মোবারক / ইসলামিক কার্ড", en: "Jummah / Islamic Card" },
-    canvas: { width: 1080, height: 1080, background: "#064e3b" },
+    canvas: { width: 1080, height: 1080, background: "#064e3b", gradient: { from: "#022c22", to: "#065f46", angle: 145 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -773,7 +773,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "offer",
     tags: ["offer", "sale", "ecommerce", "ডিসকাউন্ট"],
     name: { bn: "অনলাইন শপ মেগা ডিসকাউন্ট", en: "Shop Mega Discount Card" },
-    canvas: { width: 1080, height: 1080, background: "#fffbeb" },
+    canvas: { width: 1080, height: 1080, background: "#fffbeb", gradient: { from: "#ffffff", to: "#fef3c7", angle: 135 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1146,7 +1146,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "quote",
     tags: ["spotlight", "dark", "framed"],
     name: { bn: "ক্লাসিক স্পটলাইট উক্তি কার্ড", en: "Classic Spotlight Quote Card" },
-    canvas: { width: 1080, height: 1080, background: "#0f172a" },
+    canvas: { width: 1080, height: 1080, background: "#0f172a", gradient: { from: "#090d16", to: "#1e293b", angle: 145 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1355,7 +1355,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["sports", "tech", "headline band"],
     name: { bn: "খেলাধুলা ও প্রযুক্তি হেডলাইন ব্যান্ড", en: "Sports & Tech Headline Band" },
-    canvas: { width: 1080, height: 1080, background: "#141817" },
+    canvas: { width: 1080, height: 1080, background: "#141817", gradient: { from: "#0f172a", to: "#1e293b", angle: 145 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: true, defaultSatireBadge: false },
     layers: [
       {
@@ -1567,7 +1567,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["news", "newspaper", "editorial", "পত্রিকা স্টাইল"],
     name: { bn: "পত্রিকা স্টাইল এডিটোরিয়াল কার্ড", en: "Newspaper Style Editorial Card" },
-    canvas: { width: 1080, height: 1080, background: "#faf8f3" },
+    canvas: { width: 1080, height: 1080, background: "#faf8f3", gradient: { from: "#ffffff", to: "#f5f0e6", angle: 135 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: true, defaultSatireBadge: false },
     layers: [
       {
@@ -1669,7 +1669,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["news", "portal", "online", "অনলাইন পোর্টাল"],
     name: { bn: "অনলাইন পোর্টাল ক্লিন ফটোকার্ড", en: "Online Portal Clean Photocard" },
-    canvas: { width: 1080, height: 1080, background: "#0d5c54" },
+    canvas: { width: 1080, height: 1080, background: "#0d5c54", gradient: { from: "#042f2e", to: "#0d5c54", angle: 145 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: true, defaultSatireBadge: false },
     layers: [
       {
@@ -1752,7 +1752,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["news", "text only", "no photo", "ছবি ছাড়া কার্ড"],
     name: { bn: "ছবি ছাড়া ব্রেকিং নিউজ কার্ড", en: "Text-Only Breaking News Card" },
-    canvas: { width: 1080, height: 1080, background: "#7f1d1d" },
+    canvas: { width: 1080, height: 1080, background: "#7f1d1d", gradient: { from: "#991b1b", to: "#450a0a", angle: 145 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: true, defaultSatireBadge: false },
     layers: [
       {
@@ -1837,7 +1837,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["poll", "reaction", "facebook", "পোল কার্ড"],
     name: { bn: "ফেসবুক রিঅ্যাকশন পোল কার্ড", en: "Facebook Reaction Poll Card" },
-    canvas: { width: 1080, height: 1080, background: "#0f172a" },
+    canvas: { width: 1080, height: 1080, background: "#0f172a", gradient: { from: "#090d16", to: "#1e293b", angle: 145 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -1971,7 +1971,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "news",
     tags: ["cricket", "sports", "bangladesh", "খেলা"],
     name: { bn: "ক্রিকেট ম্যাচ রেজাল্ট ফটোকার্ড", en: "Cricket Match Result Photocard" },
-    canvas: { width: 1080, height: 1080, background: "#052e16" },
+    canvas: { width: 1080, height: 1080, background: "#052e16", gradient: { from: "#022c22", to: "#064e3b", angle: 145 } },
     safety: { requiresDisclaimer: true, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -2288,7 +2288,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "frame",
     tags: ["frame", "dp", "eid", "ফটো ফ্রেম", "ঈদ"],
     name: { bn: "ঈদ ও উৎসব ১-ক্লিক ডিপি ফটো ফ্রেম", en: "Eid & Festive 1-Click DP Frame" },
-    canvas: { width: 1080, height: 1080, background: "#065f46" },
+    canvas: { width: 1080, height: 1080, background: "#065f46", gradient: { from: "#022c22", to: "#065f46", angle: 145 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -2371,7 +2371,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "frame",
     tags: ["frame", "dp", "victory", "২১ ফেব্রুয়ারি", "বিজয় দিবস", "ফটো ফ্রেম"],
     name: { bn: "জাতীয় দিবস ১-ক্লিক ডিপি ফটো ফ্রেম", en: "National Day 1-Click DP Frame" },
-    canvas: { width: 1080, height: 1080, background: "#064e3b" },
+    canvas: { width: 1080, height: 1080, background: "#064e3b", gradient: { from: "#022c22", to: "#065f46", angle: 145 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {
@@ -2440,7 +2440,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
     subcategory: "frame",
     tags: ["text frame", "name", "designation", "নাম ও পদবী", "টেক্সট ফ্রেম"],
     name: { bn: "নাম ও পদবী শুভেচ্ছা টেক্সট ফ্রেম", en: "Name & Designation Text Frame" },
-    canvas: { width: 1080, height: 1080, background: "#faf8f3" },
+    canvas: { width: 1080, height: 1080, background: "#faf8f3", gradient: { from: "#ffffff", to: "#f5f0e6", angle: 135 } },
     safety: { requiresDisclaimer: false, allowSatireBadge: false, defaultSatireBadge: false },
     layers: [
       {

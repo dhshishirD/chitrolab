@@ -1,4 +1,4 @@
-const CACHE_NAME = "chitrolab-shell-v12";
+const CACHE_NAME = "chitrolab-shell-v13";
 const PRECACHE_URLS = ["/", "/en/", "/manifest.json", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
