@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Check, Copy, Globe, Heart, Menu, ShieldCheck, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Check, Copy, Globe, Heart, Menu, ShieldCheck, X } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { TOOLS } from "@/config/tools";
 import { getDictionary } from "@/i18n/dictionaries";
-import { getLocalePath, type Locale } from "@/i18n/types";
+import { formatNumber, getLocalePath, type Locale } from "@/i18n/types";
+import { listDrafts } from "@/lib/storage/drafts";
 
 interface SiteShellProps {
   locale: Locale;
@@ -19,6 +20,11 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [draftCount, setDraftCount] = useState(0);
+
+  useEffect(() => {
+    listDrafts().then((d) => setDraftCount(d.length));
+  }, [currentPath]);
 
   const otherLocale: Locale = locale === "bn" ? "en" : "bn";
   const switchHref = getLocalePath(currentPath, otherLocale);
@@ -81,6 +87,16 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
                 {item.label}
               </Link>
             ))}
+            {draftCount > 0 && (
+              <Link
+                href={getLocalePath("/bangla-photocard-maker", locale)}
+                className="px-3 py-2 text-sm font-medium text-[#0d5c54] hover:bg-[#eef7f5] rounded-lg transition-colors"
+              >
+                {locale === "bn"
+                  ? `আমার কাজ (${formatNumber(draftCount, locale)})`
+                  : `My Works (${draftCount})`}
+              </Link>
+            )}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -98,11 +114,19 @@ export function SiteShell({ locale, currentPath = "/", children }: SiteShellProp
               type="button"
               id="open-support-btn"
               onClick={() => setSupportOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#065f46] bg-[#ecfdf5] border border-[#a7f3d0] rounded-lg hover:bg-[#d1fae5] transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#065f46] bg-[#eef7f5] border border-[#cde8e2] rounded-lg hover:bg-[#dcf0ec] transition-colors cursor-pointer"
             >
               <Heart className="w-4 h-4" />
               <span>{t.nav.support}</span>
             </button>
+
+            <Link
+              href={getLocalePath("/bangla-photocard-maker", locale)}
+              className="hidden md:inline-flex items-center gap-1.5 btn-primary px-3.5 py-2 rounded-lg text-sm"
+            >
+              <span>{locale === "bn" ? "এডিটরে যান" : "Open Editor"}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
 
             <button
               type="button"
