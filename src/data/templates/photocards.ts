@@ -779,7 +779,7 @@ export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
         width: 340,
         text: "৩০% পর্যন্ত ছাড়!",
         fontFamily: "Baloo Da 2",
-        fontSize: 38,
+        fontSize: 30,
         fontWeight: 800,
         fill: "#ffffff",
         align: "center",
