@@ -1552,9 +1552,9 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
       {
         id: "student-name",
         type: "text",
-        x: 40,
+        x: 0,
         y: 470,
-        width: 558,
+        width: 638,
         text: "তানভীর আহমেদ",
         fontFamily: "Baloo Da 2",
         fontSize: 42,
@@ -2081,13 +2081,13 @@ export const CORPORATE_TEMPLATES: TemplateDocument[] = [
       {
         id: "qr-slot",
         type: "image-slot",
-        bindingKey: "brandLogo",
+        bindingKey: "qrCode",
         x: 390,
         y: 1350,
         width: 300,
         height: 300,
         fit: "contain",
-        src: "/samples/brand-mark.svg",
+        src: "/samples/sample-qr.svg",
         placeholderLabel: { bn: "QR কোড বসান", en: "Add QR Code" },
       },
       {
