@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./self-hosted-fonts.css";
 
 @font-face {
   font-family: "Kalpurush";

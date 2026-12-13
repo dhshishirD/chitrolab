@@ -7,6 +7,7 @@ import {
   Group,
   Image as KonvaImage,
   Layer,
+  Path,
   Rect,
   Stage,
   Text,
@@ -181,17 +182,21 @@ function ImageSlotNode({
               }
             />
             <Text
-              x={16}
-              y={layer.height / 2 - 26}
-              width={Math.max(40, layer.width - 32)}
-              text={`📷 ${layer.placeholderLabel[locale]}\n${
-                locale === "bn" ? "(ডাবল-ট্যাপ বা নিচে ছবি বাটনে ক্লিক করুন)" : "(Double-tap or click Upload below)"
-              }`}
+              x={8}
+              y={layer.width < 150 ? layer.height / 2 - 18 : layer.height / 2 - 26}
+              width={Math.max(30, layer.width - 16)}
+              text={
+                layer.width < 150
+                  ? `📷\n${layer.placeholderLabel[locale]}`
+                  : `📷 ${layer.placeholderLabel[locale]}\n${
+                      locale === "bn" ? "(ডাবল-ট্যাপ বা নিচে ছবি বাটনে ক্লিক করুন)" : "(Double-tap or click Upload below)"
+                    }`
+              }
               fontFamily="Hind Siliguri"
-              fontSize={Math.max(16, Math.min(28, Math.round(layer.width * 0.045)))}
+              fontSize={layer.width < 150 ? 15 : Math.max(16, Math.min(28, Math.round(layer.width * 0.045)))}
               fill="#52525b"
               align="center"
-              lineHeight={1.4}
+              lineHeight={1.3}
             />
           </>
         )}
@@ -311,12 +316,30 @@ function TextLayerNode({
     effectiveFontSize + pad * 2
   );
 
+  const tg = layer.gradient;
+  const textFillProps = tg
+    ? (() => {
+        const rad = (((tg.angle ?? 180) - 90) * Math.PI) / 180;
+        const cx = layer.width / 2;
+        const cy = estHeight / 2;
+        const dx = Math.cos(rad) * (layer.width / 2);
+        const dy = Math.sin(rad) * (estHeight / 2);
+        return {
+          fillLinearGradientStartPoint: { x: cx - dx, y: cy - dy },
+          fillLinearGradientEndPoint: { x: cx + dx, y: cy + dy },
+          fillLinearGradientColorStops: [0, tg.from, 1, tg.to],
+        };
+      })()
+    : { fill: layer.fill };
+
   return (
     <Group
       id={layer.id}
       x={layer.x}
       y={layer.y}
       rotation={layer.rotation ?? 0}
+      skewX={layer.skewX ?? 0}
+      skewY={layer.skewY ?? 0}
       opacity={layer.opacity ?? 1}
       draggable={!layer.locked}
       onClick={onSelect}
@@ -355,7 +378,7 @@ function TextLayerNode({
         fontFamily={layer.fontFamily}
         fontSize={effectiveFontSize}
         fontStyle={String(layer.fontWeight ?? 700)}
-        fill={layer.fill}
+        {...textFillProps}
         stroke={layer.stroke}
         strokeWidth={layer.strokeWidth ?? 0}
         fillAfterStrokeEnabled={true}
@@ -384,6 +407,21 @@ export function CanvasStageView({
   const containerRef = useRef<HTMLDivElement>(null);
   const trRef = useRef<Konva.Transformer>(null);
   const [stageScale, setStageScale] = useState(0.42);
+  const [fontTick, setFontTick] = useState(0);
+
+  useEffect(() => {
+    if (typeof document === "undefined" || !("fonts" in document)) return;
+    let active = true;
+    document.fonts.ready.then(() => {
+      if (active) {
+        setFontTick((t) => t + 1);
+        stageRef.current?.batchDraw();
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [doc.id, stageRef]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -524,6 +562,8 @@ export function CanvasStageView({
                     shadowOffsetY={layer.shadowOffsetY ?? 0}
                     shadowOpacity={layer.shadowColor ? 0.45 : 0}
                     rotation={layer.rotation ?? 0}
+                    skewX={layer.skewX ?? 0}
+                    skewY={layer.skewY ?? 0}
                     opacity={layer.opacity ?? 1}
                     draggable={!layer.locked}
                     onClick={() => onSelect(layer.id)}
@@ -548,6 +588,53 @@ export function CanvasStageView({
                         rotation: Math.round(n.rotation()),
                       });
                     }}
+                  />
+                );
+              }
+
+              if (layer.type === "path") {
+                const g = layer.gradient;
+                const gradProps = g
+                  ? (() => {
+                      const rad = (((g.angle ?? 180) - 90) * Math.PI) / 180;
+                      const cx = doc.canvas.width / 2;
+                      const cy = 200;
+                      const dx = Math.cos(rad) * (doc.canvas.width / 2);
+                      const dy = Math.sin(rad) * 200;
+                      return {
+                        fillLinearGradientStartPoint: { x: cx - dx, y: cy - dy },
+                        fillLinearGradientEndPoint: { x: cx + dx, y: cy + dy },
+                        fillLinearGradientColorStops: [0, g.from, 1, g.to],
+                      };
+                    })()
+                  : { fill: layer.fill };
+                return (
+                  <Path
+                    key={layer.id}
+                    id={layer.id}
+                    x={layer.x}
+                    y={layer.y}
+                    data={layer.data}
+                    {...gradProps}
+                    stroke={layer.stroke}
+                    strokeWidth={layer.strokeWidth}
+                    shadowColor={layer.shadowColor}
+                    shadowBlur={layer.shadowBlur ?? 0}
+                    shadowOffsetY={layer.shadowOffsetY ?? 0}
+                    shadowOpacity={layer.shadowColor ? 0.45 : 0}
+                    rotation={layer.rotation ?? 0}
+                    skewX={layer.skewX ?? 0}
+                    skewY={layer.skewY ?? 0}
+                    opacity={layer.opacity ?? 1}
+                    draggable={!layer.locked}
+                    onClick={() => onSelect(layer.id)}
+                    onTap={() => onSelect(layer.id)}
+                    onDragEnd={(e) =>
+                      onUpdateLayer(layer.id, {
+                        x: Math.round(e.target.x()),
+                        y: Math.round(e.target.y()),
+                      })
+                    }
                   />
                 );
               }

@@ -73,6 +73,15 @@ export const ASSET_LICENSES: AssetLicenseRecord[] = [
     verifiedAt: "2026-12-12",
   },
   {
+    id: "font-alkatra",
+    type: "font",
+    name: "Alkatra",
+    author: "Suman Bhandary",
+    license: "OFL-1.1",
+    sourceUrl: "https://fonts.google.com/specimen/Alkatra",
+    verifiedAt: "2026-12-12",
+  },
+  {
     id: "font-mina",
     type: "font",
     name: "Mina",

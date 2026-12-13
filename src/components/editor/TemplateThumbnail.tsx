@@ -18,6 +18,18 @@ export function TemplateThumbnail({
   doc: TemplateDocument;
   className?: string;
 }) {
+  if (doc.svgPoster) {
+    return (
+      <svg
+        viewBox={doc.svgPoster.viewBox}
+        className={className}
+        preserveAspectRatio="xMidYMid meet"
+        aria-hidden="true"
+        dangerouslySetInnerHTML={{ __html: doc.svgPoster.markup }}
+      />
+    );
+  }
+
   const { width, height, background, gradient } = doc.canvas;
   const bgGradId = `bg-grad-${doc.id}`;
   const bgCoords = angleToCoords(gradient?.angle ?? 135);
@@ -42,8 +54,11 @@ export function TemplateThumbnail({
         if (layer.type === "rect") {
           const gradId = `rgrad-${doc.id}-${layer.id}`;
           const coords = angleToCoords(layer.gradient?.angle ?? 180);
+          const transforms: string[] = [];
+          if (layer.rotation) transforms.push(`rotate(${layer.rotation} ${layer.x} ${layer.y})`);
+          if (layer.skewX) transforms.push(`translate(${layer.x} ${layer.y}) skewX(${Math.round((Math.atan(layer.skewX) * 180) / Math.PI)}) translate(${-layer.x} ${-layer.y})`);
           return (
-            <g key={layer.id} transform={layer.rotation ? `rotate(${layer.rotation} ${layer.x} ${layer.y})` : undefined}>
+            <g key={layer.id} transform={transforms.length ? transforms.join(" ") : undefined}>
               {layer.gradient && (
                 <defs>
                   <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
@@ -67,6 +82,30 @@ export function TemplateThumbnail({
                     ? { filter: `drop-shadow(0px ${layer.shadowOffsetY ?? 4}px ${Math.round((layer.shadowBlur ?? 12) / 2)}px ${layer.shadowColor})` }
                     : undefined
                 }
+              />
+            </g>
+          );
+        }
+
+        if (layer.type === "path") {
+          const gradId = `pgrad-${doc.id}-${layer.id}`;
+          const coords = angleToCoords(layer.gradient?.angle ?? 180);
+          return (
+            <g key={layer.id} transform={`translate(${layer.x} ${layer.y})`}>
+              {layer.gradient && (
+                <defs>
+                  <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
+                    <stop offset="0%" stopColor={layer.gradient.from} />
+                    <stop offset="100%" stopColor={layer.gradient.to} />
+                  </linearGradient>
+                </defs>
+              )}
+              <path
+                d={layer.data}
+                fill={layer.gradient ? `url(#${gradId})` : layer.fill}
+                stroke={layer.stroke}
+                strokeWidth={layer.strokeWidth ?? 0}
+                opacity={layer.opacity ?? 1}
               />
             </g>
           );

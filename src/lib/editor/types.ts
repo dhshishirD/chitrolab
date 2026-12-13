@@ -7,6 +7,8 @@ export interface BaseLayer {
   x: number;
   y: number;
   rotation?: number;
+  skewX?: number;
+  skewY?: number;
   opacity?: number;
   locked?: boolean;
   bindingKey?: string;
@@ -42,6 +44,19 @@ export interface RectLayer extends BaseLayer {
   shadowOffsetY?: number;
 }
 
+export interface PathLayer extends BaseLayer {
+  type: "path";
+  data: string;
+  fill: string;
+  gradient?: GradientFill;
+  gradientTokens?: { from: string; to: string };
+  stroke?: string;
+  strokeWidth?: number;
+  shadowColor?: string;
+  shadowBlur?: number;
+  shadowOffsetY?: number;
+}
+
 export interface CircleLayer extends BaseLayer {
   type: "circle";
   radius: number;
@@ -58,6 +73,8 @@ export interface TextLayer extends BaseLayer {
   fontSize: number;
   fontWeight?: 400 | 500 | 600 | 700 | 800;
   fill: string;
+  gradient?: GradientFill;
+  gradientTokens?: { from: string; to: string };
   stroke?: string;
   strokeWidth?: number;
   shadowColor?: string;
@@ -102,6 +119,7 @@ export interface StickerLayer extends BaseLayer {
 
 export type CanvasLayer =
   | RectLayer
+  | PathLayer
   | CircleLayer
   | TextLayer
   | ImageSlotLayer
@@ -124,6 +142,12 @@ export interface TemplateDocument {
   };
   colorThemes?: ColorTheme[];
   activeThemeId?: string;
+  svgPoster?: {
+    viewBox: string;
+    headlineFont: string;
+    idPrefix: string;
+    markup: string;
+  };
   safety: {
     requiresDisclaimer: boolean;
     allowSatireBadge: boolean;

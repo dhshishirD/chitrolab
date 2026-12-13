@@ -56,8 +56,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "sans",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Anek+Bangla:wght@400;500;600;700;800",
+    source: "local",
   },
   {
     id: "baloo-da-2",
@@ -66,8 +65,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "display",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Baloo+Da+2:wght@500;600;700;800",
+    source: "local",
   },
   {
     id: "noto-serif-bengali",
@@ -76,8 +74,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "serif",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Noto+Serif+Bengali:wght@500;600;700",
+    source: "local",
   },
   {
     id: "tiro-bangla",
@@ -106,8 +103,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "handwriting",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Galada",
+    source: "local",
   },
   {
     id: "alkatra",
@@ -116,8 +112,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "display",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Alkatra:wght@500;600;700",
+    source: "local",
   },
   {
     id: "mina",
@@ -126,8 +121,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "sans",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Mina:wght@400;700",
+    source: "local",
   },
   {
     id: "atma",
@@ -136,8 +130,7 @@ export const BANGLA_FONTS: FontOption[] = [
     lang: "bn",
     style: "handwriting",
     license: "OFL-1.1",
-    source: "google",
-    googleQuery: "Atma:wght@500;600;700",
+    source: "local",
   },
   // Popular English Fonts
   {

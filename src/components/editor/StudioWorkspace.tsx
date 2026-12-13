@@ -47,6 +47,12 @@ import { deleteDraft, listDrafts, saveDraft } from "@/lib/storage/drafts";
 import { recordToolUsage } from "@/lib/storage/recent";
 import { TemplateThumbnail } from "./TemplateThumbnail";
 import { VisualFontPicker } from "./VisualFontPicker";
+import {
+  SvgPosterStageView,
+  type SvgImageSlotItem,
+  type SvgPosterHandle,
+  type SvgTextGroupItem,
+} from "./SvgPosterStageView";
 
 const CanvasStageView = dynamic(
   () => import("./CanvasStageView").then((m) => m.CanvasStageView),
@@ -94,7 +100,9 @@ export function StudioWorkspace({
 }: StudioWorkspaceProps) {
   const isBn = locale === "bn";
   const stageRef = useRef<Konva.Stage | null>(null);
+  const svgPosterRef = useRef<SvgPosterHandle | null>(null);
   const uploadInputRef = useRef<HTMLInputElement>(null);
+  const customFontInputRef = useRef<HTMLInputElement>(null);
   const pendingSlotIdRef = useRef<string | null>(null);
 
   const [activeSubcat, setActiveSubcat] = useState<string>("all");
@@ -102,6 +110,75 @@ export function StudioWorkspace({
   const [history, setHistory] = useState<TemplateDocument[]>([]);
   const [redoStack, setRedoStack] = useState<TemplateDocument[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [svgSel, setSvgSel] = useState<{ kind: "text" | "image" | null; key: string | null }>({
+    kind: null,
+    key: null,
+  });
+  const [svgTextGroups, setSvgTextGroups] = useState<SvgTextGroupItem[]>([]);
+  const [svgImageSlots, setSvgImageSlots] = useState<SvgImageSlotItem[]>([]);
+  const [svgHeadlineFont, setSvgHeadlineFont] = useState<string>(
+    templates[0]?.svgPoster?.headlineFont ?? ""
+  );
+  const [svgBgColor, setSvgBgColor] = useState<string>("#0b1d13");
+  const [svgCustomFontName, setSvgCustomFontName] = useState<string>("");
+  const isSvgPoster = Boolean(doc.svgPoster);
+
+  const syncSvgLayers = useCallback(() => {
+    const api = svgPosterRef.current;
+    if (!api) return;
+    setSvgTextGroups(api.getTextGroups());
+    setSvgImageSlots(api.getImageSlots());
+    setSvgBgColor(api.getBackgroundFill());
+  }, []);
+
+  useEffect(() => {
+    setSvgSel({ kind: null, key: null });
+    setSvgHeadlineFont(doc.svgPoster?.headlineFont ?? "");
+    setSvgCustomFontName("");
+  }, [doc.id, doc.svgPoster?.headlineFont]);
+
+  async function handleRemoveSvgSlotBg(slot: SvgImageSlotItem) {
+    if (!slot.href || removingBg || !svgPosterRef.current) return;
+    setRemovingBg(true);
+    setBgStatus(isBn ? "ব্যাকগ্রাউন্ড সরানো হচ্ছে..." : "Removing background...");
+    try {
+      const resp = await fetch(slot.href);
+      const blob = await resp.blob();
+      const { removeBackground } = await import("@imgly/background-removal");
+      const outBlob = await removeBackground(blob);
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Read failed"));
+        reader.readAsDataURL(outBlob);
+      });
+      svgPosterRef.current.updateImageSlot(slot.key, { href: dataUrl });
+      syncSvgLayers();
+      setBgStatus(isBn ? "ব্যাকগ্রাউন্ড সরানো সম্পন্ন" : "Background removed");
+      setTimeout(() => setBgStatus(""), 2500);
+    } catch {
+      setBgStatus(isBn ? "আবার চেষ্টা করুন" : "Could not process image");
+    } finally {
+      setRemovingBg(false);
+    }
+  }
+
+  function handleCustomFontFile(file: File | undefined) {
+    if (!file || !svgPosterRef.current) return;
+    const rawName = file.name.replace(/\.(ttf|otf|woff2|woff)$/i, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const fontName = `Custom_${rawName || "Bangla"}`;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      if (!dataUrl || !svgPosterRef.current) return;
+      svgPosterRef.current.setHeadlineFont(fontName, dataUrl, fontName);
+      setSvgHeadlineFont(fontName);
+      setSvgCustomFontName(file.name);
+      syncSvgLayers();
+    };
+    reader.readAsDataURL(file);
+    if (customFontInputRef.current) customFontInputRef.current.value = "";
+  }
   const [satireBadge, setSatireBadge] = useState<boolean>(
     templates[0]?.safety.defaultSatireBadge ?? false
   );
@@ -250,7 +327,11 @@ export function StudioWorkspace({
       if (updated.strokeToken && theme.tokens[updated.strokeToken]) {
         if ("stroke" in updated) updated.stroke = theme.tokens[updated.strokeToken];
       }
-      if (updated.type === "rect" && updated.gradient && updated.gradientTokens) {
+      if (
+        (updated.type === "rect" || updated.type === "path" || updated.type === "text") &&
+        updated.gradient &&
+        updated.gradientTokens
+      ) {
         const f = theme.tokens[updated.gradientTokens.from];
         const t = theme.tokens[updated.gradientTokens.to];
         if (f || t) {
@@ -368,6 +449,21 @@ export function StudioWorkspace({
       if (!dataUrl) return;
 
       const targetId = pendingSlotIdRef.current;
+
+      if (isSvgPoster && svgPosterRef.current) {
+        const slotKey =
+          targetId ||
+          (svgSel.kind === "image" ? svgSel.key : null) ||
+          svgImageSlots[0]?.key ||
+          null;
+        if (slotKey) {
+          svgPosterRef.current.updateImageSlot(slotKey, { href: dataUrl });
+          setSvgSel({ kind: "image", key: slotKey });
+          syncSvgLayers();
+        }
+        return;
+      }
+
       const next = cloneDoc(doc);
 
       if (targetId) {
@@ -446,6 +542,28 @@ export function StudioWorkspace({
   }
 
   async function exportCanvas(format: "png" | "jpeg", requestedScale: 1 | 2 | 3) {
+    if (isSvgPoster) {
+      const api = svgPosterRef.current;
+      if (!api) return;
+      setExporting(true);
+      try {
+        const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+        const quality = format === "jpeg" ? 0.93 : 1;
+        const dataUrl = await api.exportDataUrl(mime, quality, requestedScale);
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = `chitrolab-${doc.id}-${requestedScale}x.${format === "jpeg" ? "jpg" : "png"}`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        recordToolUsage(toolId, toolSlug);
+        setShowShareBar(true);
+      } finally {
+        setExporting(false);
+      }
+      return;
+    }
+
     const stage = stageRef.current;
     if (!stage) return;
 
@@ -500,6 +618,26 @@ export function StudioWorkspace({
   }
 
   async function handleExportPrintPdf() {
+    if (isSvgPoster) {
+      const api = svgPosterRef.current;
+      if (!api) return;
+      setExporting(true);
+      try {
+        const dataUrl = await api.exportDataUrl("image/png", 1, 2);
+        await exportPrintReadyPdf(
+          dataUrl,
+          doc.canvas.width,
+          doc.canvas.height,
+          `chitrolab-${doc.id}-print-bleed.pdf`
+        );
+        recordToolUsage(toolId, toolSlug);
+        setShowShareBar(true);
+      } finally {
+        setExporting(false);
+      }
+      return;
+    }
+
     const stage = stageRef.current;
     if (!stage) return;
     setExporting(true);
@@ -1007,58 +1145,68 @@ export function StudioWorkspace({
                 id="btn-add-photo"
                 onClick={() =>
                   requestPhotoUpload(
-                    selectedLayer?.type === "image-slot" ? selectedLayer.id : null
+                    isSvgPoster
+                      ? svgSel.kind === "image"
+                        ? svgSel.key
+                        : null
+                      : selectedLayer?.type === "image-slot"
+                      ? selectedLayer.id
+                      : null
                   )
                 }
                 className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
               >
                 <ImagePlus className="w-3.5 h-3.5 text-[#0f766e]" />
-                <span>{isBn ? "+ ছবি" : "+ Photo"}</span>
+                <span>{isBn ? (isSvgPoster ? "ছবি বদলান" : "+ ছবি") : isSvgPoster ? "Replace Photo" : "+ Photo"}</span>
               </button>
 
-              <button
-                type="button"
-                id="btn-add-text"
-                onClick={addTextLayer}
-                className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Type className="w-3.5 h-3.5 text-[#0f766e]" />
-                <span>{isBn ? "+ টেক্সট" : "+ Text"}</span>
-              </button>
+              {!isSvgPoster && (
+                <>
+                  <button
+                    type="button"
+                    id="btn-add-text"
+                    onClick={addTextLayer}
+                    className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Type className="w-3.5 h-3.5 text-[#0f766e]" />
+                    <span>{isBn ? "+ টেক্সট" : "+ Text"}</span>
+                  </button>
 
-              <button
-                type="button"
-                onClick={addShapeLayer}
-                className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
-              >
-                <Square className="w-3.5 h-3.5 text-[#0f766e]" />
-                <span>{isBn ? "+ বক্স" : "+ Box"}</span>
-              </button>
+                  <button
+                    type="button"
+                    onClick={addShapeLayer}
+                    className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+                  >
+                    <Square className="w-3.5 h-3.5 text-[#0f766e]" />
+                    <span>{isBn ? "+ বক্স" : "+ Box"}</span>
+                  </button>
 
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowStickers((v) => !v)}
-                  className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
-                >
-                  <Smile className="w-3.5 h-3.5 text-[#0f766e]" />
-                  <span>{isBn ? "+ স্টিকার" : "+ Sticker"}</span>
-                </button>
-                {showStickers && (
-                  <div className="absolute right-0 mt-1.5 z-30 bg-white border border-[#e7e5e0] rounded-xl p-2 shadow-lg grid grid-cols-6 gap-1 w-56">
-                    {STICKER_SET.map((em) => (
-                      <button
-                        key={em}
-                        type="button"
-                        onClick={() => addSticker(em)}
-                        className="text-xl p-1.5 hover:bg-[#f3f1ec] rounded-lg cursor-pointer"
-                      >
-                        {em}
-                      </button>
-                    ))}
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setShowStickers((v) => !v)}
+                      className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Smile className="w-3.5 h-3.5 text-[#0f766e]" />
+                      <span>{isBn ? "+ স্টিকার" : "+ Sticker"}</span>
+                    </button>
+                    {showStickers && (
+                      <div className="absolute right-0 mt-1.5 z-30 bg-white border border-[#e7e5e0] rounded-xl p-2 shadow-lg grid grid-cols-6 gap-1 w-56">
+                        {STICKER_SET.map((em) => (
+                          <button
+                            key={em}
+                            type="button"
+                            onClick={() => addSticker(em)}
+                            className="text-xl p-1.5 hover:bg-[#f3f1ec] rounded-lg cursor-pointer"
+                          >
+                            {em}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -1069,18 +1217,35 @@ export function StudioWorkspace({
             className="hidden"
             onChange={(e) => handlePhotoFile(e.target.files?.[0])}
           />
-
-          {/* Konva Stage */}
-          <CanvasStageView
-            doc={doc}
-            locale={locale}
-            selectedId={selectedId}
-            satireBadge={satireBadge}
-            stageRef={stageRef}
-            onSelect={setSelectedId}
-            onUpdateLayer={updateLayer}
-            onSlotUploadRequest={(slotId) => requestPhotoUpload(slotId)}
+          <input
+            ref={customFontInputRef}
+            type="file"
+            accept=".ttf,.otf,.woff2,.woff"
+            className="hidden"
+            onChange={(e) => handleCustomFontFile(e.target.files?.[0])}
           />
+
+          {/* Stage: SVG Poster or Konva */}
+          {isSvgPoster ? (
+            <SvgPosterStageView
+              doc={doc}
+              locale={locale}
+              svgRefOut={svgPosterRef}
+              onSelectionChange={setSvgSel}
+              onSyncLayers={syncSvgLayers}
+            />
+          ) : (
+            <CanvasStageView
+              doc={doc}
+              locale={locale}
+              selectedId={selectedId}
+              satireBadge={satireBadge}
+              stageRef={stageRef}
+              onSelect={setSelectedId}
+              onUpdateLayer={updateLayer}
+              onSlotUploadRequest={(slotId) => requestPhotoUpload(slotId)}
+            />
+          )}
 
           {/* Export Bar (Always 1-tap accessible on mobile) */}
           <div className="studio-card rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2.5">
@@ -1233,7 +1398,300 @@ export function StudioWorkspace({
 
         {/* Right / Bottom: Layer & Property Inspector */}
         <div className="lg:col-span-5 studio-card rounded-2xl p-5 space-y-4">
-          {selectedLayer ? (
+          {isSvgPoster ? (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#f3f1ec]">
+                <span className="text-sm font-bold text-[#18181b]">
+                  {isBn ? "পোস্টার কাস্টমাইজ করুন" : "Customize Poster"}
+                </span>
+                <span className="text-[11px] font-medium text-[#0f766e] bg-[#eef7f5] px-2 py-0.5 rounded-full">
+                  {isBn ? "ক্লিক করে এডিট করুন" : "Click on poster to edit"}
+                </span>
+              </div>
+
+              {/* Headline Font Picker + Custom Font Upload */}
+              <div className="space-y-2 p-3 rounded-xl bg-[#faf9f6] border border-[#e7e5e0]">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="text-xs font-bold text-[#18181b]">
+                    {isBn ? "হেডলাইন বাংলা ফন্ট" : "Headline Bangla Font"}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => customFontInputRef.current?.click()}
+                    className="text-[11px] font-semibold text-[#0f766e] hover:underline cursor-pointer"
+                  >
+                    {isBn ? "+ কাস্টম ফন্ট (.ttf/.woff2)" : "+ Upload Font"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[
+                    "Galada",
+                    "Alkatra",
+                    "Atma",
+                    "Baloo Da 2",
+                    "Mina",
+                    "Noto Serif Bengali",
+                    "Anek Bangla",
+                  ].map((fontName) => {
+                    const active = svgHeadlineFont === fontName;
+                    return (
+                      <button
+                        key={fontName}
+                        type="button"
+                        onClick={() => {
+                          svgPosterRef.current?.setHeadlineFont(fontName);
+                          setSvgHeadlineFont(fontName);
+                          setSvgCustomFontName("");
+                          syncSvgLayers();
+                        }}
+                        style={{ fontFamily: `"${fontName}", sans-serif` }}
+                        className={`px-2.5 py-1.5 rounded-lg text-xs text-left border transition-colors cursor-pointer truncate ${
+                          active
+                            ? "bg-[#0d5c54] text-white border-[#0d5c54]"
+                            : "bg-white text-[#18181b] border-[#e7e5e0] hover:border-[#0f766e]"
+                        }`}
+                      >
+                        {fontName}
+                      </button>
+                    );
+                  })}
+                </div>
+                {svgCustomFontName && (
+                  <p className="text-[11px] text-[#065f46]">
+                    {isBn ? `কাস্টম ফন্ট: ${svgCustomFontName}` : `Custom font: ${svgCustomFontName}`}
+                  </p>
+                )}
+              </div>
+
+              {/* Background Color */}
+              <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#faf9f6] border border-[#e7e5e0]">
+                <span className="text-xs font-bold text-[#18181b]">
+                  {isBn ? "পটভূমির রঙ (Background)" : "Background Color"}
+                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="color"
+                    value={svgBgColor}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setSvgBgColor(val);
+                      svgPosterRef.current?.setBackgroundFill(val);
+                    }}
+                    className="w-8 h-8 rounded cursor-pointer border border-[#d6d3cd]"
+                  />
+                  <span className="text-[11px] font-mono text-[#52525b]">{svgBgColor}</span>
+                </div>
+              </div>
+
+              {/* Photo / Leader / Symbol Slots */}
+              {svgImageSlots.length > 0 && (
+                <div className="space-y-2.5 p-3 rounded-xl bg-[#faf9f6] border border-[#e7e5e0]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-[#18181b]">
+                      {isBn ? "ছবি ও প্রতীক স্লট" : "Photo & Symbol Slots"} ({svgImageSlots.length})
+                    </span>
+                    {bgStatus && (
+                      <span className="text-[11px] font-medium text-[#0f766e]">{bgStatus}</span>
+                    )}
+                  </div>
+                  <div className="space-y-2.5">
+                    {svgImageSlots.map((slot) => {
+                      const isSelected = svgSel.kind === "image" && svgSel.key === slot.key;
+                      return (
+                        <div
+                          key={slot.key}
+                          onClick={() => setSvgSel({ kind: "image", key: slot.key })}
+                          className={`p-2.5 rounded-xl border bg-white space-y-2 cursor-pointer transition-colors ${
+                            isSelected ? "border-[#0f766e] ring-1 ring-[#0f766e]" : "border-[#e7e5e0]"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-[#18181b] truncate">
+                              {slot.label}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  requestPhotoUpload(slot.key);
+                                }}
+                                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#0d5c54] text-white hover:bg-[#094740] cursor-pointer inline-flex items-center gap-1"
+                              >
+                                <ImagePlus className="w-3 h-3" />
+                                <span>{slot.hasImage ? (isBn ? "বদলান" : "Replace") : isBn ? "ছবি দিন" : "Upload"}</span>
+                              </button>
+                              {slot.hasImage && (
+                                <button
+                                  type="button"
+                                  disabled={removingBg}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRemoveSvgSlotBg(slot);
+                                  }}
+                                  className="px-2 py-1 rounded-lg text-[11px] font-semibold border border-[#e7e5e0] hover:bg-[#f3f1ec] cursor-pointer inline-flex items-center gap-1 disabled:opacity-50"
+                                  title={isBn ? "ছবির ব্যাকগ্রাউন্ড সরান" : "Remove background"}
+                                >
+                                  <Scissors className="w-3 h-3 text-[#0f766e]" />
+                                  <span>{isBn ? "ব্যাকগ্রাউন্ড" : "Cutout"}</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {slot.hasImage && (
+                            <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] text-[#52525b]">
+                              <label className="space-y-0.5">
+                                <span>{isBn ? "ডানে-বামে" : "Move X"}: {slot.offsetX}px</span>
+                                <input
+                                  type="range"
+                                  min={-240}
+                                  max={240}
+                                  value={slot.offsetX}
+                                  onChange={(e) => {
+                                    svgPosterRef.current?.updateImageSlot(slot.key, {
+                                      offsetX: Number(e.target.value),
+                                    });
+                                    syncSvgLayers();
+                                  }}
+                                  className="w-full accent-[#0f766e]"
+                                />
+                              </label>
+                              <label className="space-y-0.5">
+                                <span>{isBn ? "উপরে-নিচে" : "Move Y"}: {slot.offsetY}px</span>
+                                <input
+                                  type="range"
+                                  min={-240}
+                                  max={240}
+                                  value={slot.offsetY}
+                                  onChange={(e) => {
+                                    svgPosterRef.current?.updateImageSlot(slot.key, {
+                                      offsetY: Number(e.target.value),
+                                    });
+                                    syncSvgLayers();
+                                  }}
+                                  className="w-full accent-[#0f766e]"
+                                />
+                              </label>
+                              <label className="space-y-0.5">
+                                <span>{isBn ? "জুম" : "Zoom"}: {Math.round(slot.scale * 100)}%</span>
+                                <input
+                                  type="range"
+                                  min={50}
+                                  max={220}
+                                  value={Math.round(slot.scale * 100)}
+                                  onChange={(e) => {
+                                    svgPosterRef.current?.updateImageSlot(slot.key, {
+                                      scale: Number(e.target.value) / 100,
+                                    });
+                                    syncSvgLayers();
+                                  }}
+                                  className="w-full accent-[#0f766e]"
+                                />
+                              </label>
+                              <div className="flex items-end gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    svgPosterRef.current?.updateImageSlot(slot.key, {
+                                      flipX: !slot.flipX,
+                                    });
+                                    syncSvgLayers();
+                                  }}
+                                  className={`px-2 py-1 rounded-lg border text-[11px] inline-flex items-center gap-1 cursor-pointer ${
+                                    slot.flipX ? "bg-[#eef7f5] border-[#0f766e] text-[#0f766e]" : "border-[#e7e5e0]"
+                                  }`}
+                                >
+                                  <FlipHorizontal2 className="w-3 h-3" />
+                                  <span>{isBn ? "উল্টান" : "Flip"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    svgPosterRef.current?.updateImageSlot(slot.key, {
+                                      offsetX: 0,
+                                      offsetY: 0,
+                                      scale: 1,
+                                      flipX: false,
+                                    });
+                                    syncSvgLayers();
+                                  }}
+                                  className="px-2 py-1 rounded-lg border border-[#e7e5e0] hover:bg-[#f3f1ec] text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  <span>{isBn ? "রিসেট" : "Reset"}</span>
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Editable Text Groups */}
+              <div className="space-y-2.5 p-3 rounded-xl bg-[#faf9f6] border border-[#e7e5e0]">
+                <span className="text-xs font-bold text-[#18181b] block">
+                  {isBn ? "পোস্টারের টেক্সট সম্পাদনা" : "Edit Poster Text"} ({svgTextGroups.length})
+                </span>
+                <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+                  {svgTextGroups.map((grp, idx) => {
+                    const isSelected = svgSel.kind === "text" && svgSel.key === grp.key;
+                    const canRecolor = grp.fill && !grp.fill.startsWith("url(") && grp.fill !== "none";
+                    return (
+                      <div
+                        key={grp.key}
+                        onClick={() => setSvgSel({ kind: "text", key: grp.key })}
+                        className={`p-2 rounded-xl border bg-white space-y-1.5 transition-colors ${
+                          isSelected ? "border-[#0f766e] ring-1 ring-[#0f766e]" : "border-[#e7e5e0]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold text-[#52525b]">
+                            {grp.isHeadline
+                              ? isBn
+                                ? "মূল শিরোনাম (Headline)"
+                                : "Main Headline"
+                              : isBn
+                              ? `টেক্সট #${toBanglaDigits(idx + 1)}`
+                              : `Text #${idx + 1}`}
+                          </span>
+                          {canRecolor && (
+                            <input
+                              type="color"
+                              value={grp.fill.startsWith("#") ? grp.fill : "#ffffff"}
+                              onChange={(e) => {
+                                svgPosterRef.current?.updateTextGroup(
+                                  grp.key,
+                                  grp.text,
+                                  undefined,
+                                  e.target.value
+                                );
+                                syncSvgLayers();
+                              }}
+                              title={isBn ? "টেক্সটের রঙ" : "Text color"}
+                              className="w-6 h-6 rounded cursor-pointer border border-[#d6d3cd]"
+                            />
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={grp.text}
+                          onChange={(e) => {
+                            svgPosterRef.current?.updateTextGroup(grp.key, e.target.value);
+                            syncSvgLayers();
+                          }}
+                          className="w-full px-2.5 py-1.5 rounded-lg border border-[#d6d3cd] bg-[#faf9f6] text-xs font-medium text-[#18181b] focus:border-[#0f766e] outline-none"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          ) : selectedLayer ? (
             <>
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#f3f1ec]">
                 <span className="text-sm font-bold text-[#18181b]">
