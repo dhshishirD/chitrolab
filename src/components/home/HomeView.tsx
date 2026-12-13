@@ -90,60 +90,6 @@ interface CategoryShelf {
 
 const CATEGORY_SHELVES: CategoryShelf[] = [
   {
-    id: "bangla-quotes",
-    title: { bn: "নতুন বাংলা উক্তি ও কোট ফটোকার্ড", en: "Latest Bangla Quote Photocards" },
-    subtitle: {
-      bn: "মননশীলতা, প্রজ্ঞা, অনুপ্রেরণা ও জীবনের সুন্দর উক্তি — বাংলা ও ইংরেজি ফন্টে এডিটেবল",
-      en: "Mindfulness, wisdom, resilience & life quotes — fully editable in Bangla",
-    },
-    seeMoreHref: "/bangla-photocard-maker/",
-    seeMoreLabel: { bn: "সব উক্তি ফটোকার্ড দেখুন", en: "See More Quote Cards" },
-    aspectClass: "aspect-square",
-    gridClass: "grid-cols-2 lg:grid-cols-4",
-    items: [
-      { id: "pc-curated-quote-riverbank-stillness", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-riverbank-stillness", label: { bn: "নদীর পাড়ে নীরব সময়", en: "Stillness by the River" } },
-      { id: "pc-curated-quote-knowledge-and-humility", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-knowledge-and-humility", label: { bn: "জ্ঞানের প্রকৃত আলো", en: "Light of True Knowledge" } },
-      { id: "pc-curated-quote-trust-in-the-almighty", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-trust-in-the-almighty", label: { bn: "তাওয়াক্কুল ও ভরসা", en: "Sufficient Is Reliance" } },
-      { id: "pc-curated-quote-beauty-of-the-journey", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-beauty-of-the-journey", label: { bn: "সুন্দর পথচলা", en: "Joy of the Open Road" } },
-    ],
-  },
-  {
-    id: "bangla-memes",
-    title: { bn: "নতুন বাংলা ও দেশি মিম টেমপ্লেট", en: "Latest Bangla & Desi Meme Templates" },
-    subtitle: {
-      bn: "টং দোকানের আড্ডা, অফিস, বন্ধুত্ব ও ভাইরাল রিঅ্যাকশন মিম — ১ ক্লিকে এডিট করুন",
-      en: "Tong adda, office, friendship & viral reaction memes — edit in one click",
-    },
-    seeMoreHref: "/bangla-meme-generator/",
-    seeMoreLabel: { bn: "সব মিম টেমপ্লেট দেখুন", en: "See More Meme Templates" },
-    aspectClass: "aspect-square",
-    gridClass: "grid-cols-2 lg:grid-cols-4",
-    items: [
-      { id: "meme-curated-chai-stall-philosopher", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-chai-stall-philosopher", label: { bn: "টং দোকানের দার্শনিক", en: "Chai Stall Philosopher" } },
-      { id: "meme-curated-desi-math-brain", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-desi-math-brain", label: { bn: "হিসাব মেলে না ভাই", en: "Desi Math Brain" } },
-      { id: "meme-curated-midnight-phone-with-cat", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-midnight-phone-with-cat", label: { bn: "রাত ৩টায় ফোনের স্ক্রিন", en: "Midnight Phone Check" } },
-      { id: "meme-curated-desi-sains-stonks", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-desi-sains-stonks", label: { bn: "সায়েন্স (দেশি স্টংকস)", en: "Sains (Desi Stonks)" } },
-    ],
-  },
-  {
-    id: "news-infographics",
-    title: { bn: "নিউজ ও ইনফোগ্রাফিক ফটোকার্ড", en: "News & Infographic Photocards" },
-    subtitle: {
-      bn: "ব্রেকিং নিউজ, টাইমলাইন, ডেটা টেবিল ও স্পোর্টস স্কোরকার্ড — সব বাংলা ফন্টে এডিটেবল",
-      en: "Breaking news, timelines, data tables & sports scorecards — fully editable",
-    },
-    seeMoreHref: "/bangla-photocard-maker/",
-    seeMoreLabel: { bn: "সব নিউজ ফটোকার্ড দেখুন", en: "See More News Cards" },
-    aspectClass: "aspect-[4/5]",
-    gridClass: "grid-cols-2 lg:grid-cols-4",
-    items: [
-      { id: "tpl-svg-news-1", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-1", label: { bn: "ব্রেকিং নিউজ রেড", en: "Breaking News Red" } },
-      { id: "tpl-svg-news-2", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-2", label: { bn: "টাইমলাইন ইনফোগ্রাফিক", en: "Timeline Infographic" } },
-      { id: "tpl-svg-news-17", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-17", label: { bn: "ক্রিকেট স্কোরকার্ড", en: "Cricket Scorecard" } },
-      { id: "tpl-svg-news-18", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-18", label: { bn: "তুলনামূলক তথ্যচিত্র", en: "Comparison Table" } },
-    ],
-  },
-  {
     id: "business-cards",
     title: { bn: "বিজনেস ও ভিজিটিং কার্ড (300 DPI)", en: "Business & Visiting Cards (300 DPI)" },
     subtitle: {
@@ -198,6 +144,24 @@ const CATEGORY_SHELVES: CategoryShelf[] = [
     ],
   },
   {
+    id: "news-infographics",
+    title: { bn: "নিউজ ও ইনফোগ্রাফিক ফটোকার্ড", en: "News & Infographic Photocards" },
+    subtitle: {
+      bn: "ব্রেকিং নিউজ, টাইমলাইন, ডেটা টেবিল ও স্পোর্টস স্কোরকার্ড — সব বাংলা ফন্টে এডিটেবল",
+      en: "Breaking news, timelines, data tables & sports scorecards — fully editable",
+    },
+    seeMoreHref: "/bangla-photocard-maker/",
+    seeMoreLabel: { bn: "সব নিউজ ফটোকার্ড দেখুন", en: "See More News Cards" },
+    aspectClass: "aspect-[4/5]",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "tpl-svg-news-1", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-1", label: { bn: "ব্রেকিং নিউজ রেড", en: "Breaking News Red" } },
+      { id: "tpl-svg-news-2", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-2", label: { bn: "টাইমলাইন ইনফোগ্রাফিক", en: "Timeline Infographic" } },
+      { id: "tpl-svg-news-17", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-17", label: { bn: "ক্রিকেট স্কোরকার্ড", en: "Cricket Scorecard" } },
+      { id: "tpl-svg-news-18", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-18", label: { bn: "তুলনামূলক তথ্যচিত্র", en: "Comparison Table" } },
+    ],
+  },
+  {
     id: "certificates",
     title: { bn: "সার্টিফিকেট ও বাংলা সনদপত্র", en: "Certificates & Bangla Awards" },
     subtitle: {
@@ -213,6 +177,42 @@ const CATEGORY_SHELVES: CategoryShelf[] = [
       { id: "corp-cert-svg-7", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-7", label: { bn: "অ্যাম্বার ও টিল সার্টিফিকেট", en: "Amber & Teal Certificate" } },
       { id: "corp-cert-svg-2", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-2", label: { bn: "এমারেল্ড ওয়েভ ও মেডেল", en: "Emerald Wave & Medal" } },
       { id: "corp-cert-svg-9", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-9", label: { bn: "ঐতিহ্যবাহী গোল্ড সনদপত্র", en: "Traditional Gold Sonod" } },
+    ],
+  },
+  {
+    id: "bangla-quotes",
+    title: { bn: "নতুন বাংলা উক্তি ও কোট ফটোকার্ড", en: "Latest Bangla Quote Photocards" },
+    subtitle: {
+      bn: "মননশীলতা, প্রজ্ঞা, অনুপ্রেরণা ও জীবনের সুন্দর উক্তি — বাংলা ও ইংরেজি ফন্টে এডিটেবল",
+      en: "Mindfulness, wisdom, resilience & life quotes — fully editable in Bangla",
+    },
+    seeMoreHref: "/bangla-photocard-maker/",
+    seeMoreLabel: { bn: "সব উক্তি ফটোকার্ড দেখুন", en: "See More Quote Cards" },
+    aspectClass: "aspect-square",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "pc-curated-quote-riverbank-stillness", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-riverbank-stillness", label: { bn: "নদীর পাড়ে নীরব সময়", en: "Stillness by the River" } },
+      { id: "pc-curated-quote-knowledge-and-humility", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-knowledge-and-humility", label: { bn: "জ্ঞানের প্রকৃত আলো", en: "Light of True Knowledge" } },
+      { id: "pc-curated-quote-trust-in-the-almighty", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-trust-in-the-almighty", label: { bn: "তাওয়াক্কুল ও ভরসা", en: "Sufficient Is Reliance" } },
+      { id: "pc-curated-quote-beauty-of-the-journey", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-beauty-of-the-journey", label: { bn: "সুন্দর পথচলা", en: "Joy of the Open Road" } },
+    ],
+  },
+  {
+    id: "bangla-memes",
+    title: { bn: "নতুন বাংলা ও দেশি মিম টেমপ্লেট", en: "Latest Bangla & Desi Meme Templates" },
+    subtitle: {
+      bn: "টং দোকানের আড্ডা, অফিস, বন্ধুত্ব ও ভাইরাল রিঅ্যাকশন মিম — ১ ক্লিকে এডিট করুন",
+      en: "Tong adda, office, friendship & viral reaction memes — edit in one click",
+    },
+    seeMoreHref: "/bangla-meme-generator/",
+    seeMoreLabel: { bn: "সব মিম টেমপ্লেট দেখুন", en: "See More Meme Templates" },
+    aspectClass: "aspect-square",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "meme-curated-chai-stall-philosopher", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-chai-stall-philosopher", label: { bn: "টং দোকানের দার্শনিক", en: "Chai Stall Philosopher" } },
+      { id: "meme-curated-desi-math-brain", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-desi-math-brain", label: { bn: "হিসাব মেলে না ভাই", en: "Desi Math Brain" } },
+      { id: "meme-curated-midnight-phone-with-cat", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-midnight-phone-with-cat", label: { bn: "রাত ৩টায় ফোনের স্ক্রিন", en: "Midnight Phone Check" } },
+      { id: "meme-curated-desi-sains-stonks", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-desi-sains-stonks", label: { bn: "সায়েন্স (দেশি স্টংকস)", en: "Sains (Desi Stonks)" } },
     ],
   },
 ];
@@ -601,75 +601,6 @@ export function HomeView({ locale }: { locale: Locale }) {
             </div>
           </section>
         ))}
-
-      {/* Dedicated Corporate Branding & Print Suite Showcase */}
-      {!query && (
-        <section
-          aria-labelledby="corporate-suite-heading"
-          className="py-9 border-b border-[#e5e1d8]"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
-            <div>
-              <h2
-                id="corporate-suite-heading"
-                className="text-xl sm:text-2xl font-bold text-[#141817]"
-              >
-                {isBn
-                  ? "কর্পোরেট ব্র্যান্ডিং ও প্রিন্ট স্যুট"
-                  : "Corporate Branding & Print Suite"}
-              </h2>
-              <p className="text-sm text-[#4a524f] mt-0.5">
-                {isBn
-                  ? "সরাসরি যেকোনো আইটেমে ক্লিক করে ব্র্যান্ড কিটসহ এডিট ও 300 DPI ডাউনলোড করুন"
-                  : "Click any item to launch straight into the editor with 1-click Brand Kit support"}
-              </p>
-            </div>
-            <Link
-              href={getLocalePath("/corporate-branding", locale)}
-              className="text-sm font-semibold text-[#0d5c54] hover:underline inline-flex items-center gap-1 shrink-0"
-            >
-              <span>
-                {isBn
-                  ? `সব ${CORPORATE_TEMPLATES.length}টি কর্পোরেট টেমপ্লেট`
-                  : `View all ${CORPORATE_TEMPLATES.length} templates`}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            {CORPORATE_QUICK_ITEMS.map((item) => {
-              const tpl = CORPORATE_TEMPLATES.find((t) => t.id === item.id);
-              return (
-                <Link
-                  key={item.id}
-                  href={`${getLocalePath("/corporate-branding", locale)}/#tpl=${item.id}`}
-                  className="studio-card studio-card-interactive rounded-xl p-3 flex flex-col justify-between group"
-                >
-                  <div className="h-32 sm:h-36 w-full rounded-lg overflow-hidden bg-[#faf8f4] border border-[#e5e1d8] flex items-center justify-center p-1.5">
-                    {tpl ? (
-                      <TemplateThumbnail doc={tpl} className="w-full h-full" />
-                    ) : (
-                      <CorporateItemIcon name={item.icon} />
-                    )}
-                  </div>
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold text-[#141817] group-hover:text-[#0d5c54] transition-colors truncate">
-                        {item.title[locale]}
-                      </div>
-                      <div className="text-[11px] text-[#707875] mt-0.5 truncate">
-                        {item.meta[locale]}
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-[#707875] group-hover:text-[#0d5c54] shrink-0 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       {/* Recent Activity Strip */}
       {recentToolObjects.length > 0 && !query && (
