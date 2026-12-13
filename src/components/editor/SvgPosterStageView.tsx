@@ -443,7 +443,11 @@ export function SvgPosterStageView({
 
   return (
     <div className="w-full flex flex-col items-center justify-center bg-[#f3f1ec] border border-[#e7e5e0] rounded-2xl p-2 sm:p-4 overflow-hidden">
-      <div className="w-full max-w-[440px] shadow-md rounded-lg overflow-hidden bg-white">
+      <div
+        className={`w-full ${
+          doc.canvas.width > doc.canvas.height ? "max-w-[580px]" : "max-w-[440px]"
+        } shadow-md rounded-lg overflow-hidden bg-white`}
+      >
         <svg
           ref={svgElRef}
           viewBox={doc.svgPoster.viewBox}

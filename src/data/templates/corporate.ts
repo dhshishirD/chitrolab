@@ -1,4 +1,5 @@
 import type { TemplateDocument } from "@/lib/editor/types";
+import { SVG_BUSINESS_CARD_TEMPLATES } from "./svg-business-cards";
 
 export const CORPORATE_SUBCATEGORIES = [
   { id: "cards", label: { bn: "বিজনেস ও আইডি কার্ড", en: "Business & ID Cards" } },
@@ -9,6 +10,7 @@ export const CORPORATE_SUBCATEGORIES = [
 ];
 
 export const CORPORATE_TEMPLATES: TemplateDocument[] = [
+  ...SVG_BUSINESS_CARD_TEMPLATES,
   // 1. Business Card — Corporate Emerald
   {
     id: "corp-bcard-emerald",
