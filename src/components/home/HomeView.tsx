@@ -35,34 +35,40 @@ const QUICK_SEARCH_CHIPS: Record<Locale, string[]> = {
   en: ["id card", "visiting card", "photocard", "letterhead", "certificate", "300x300", "bijoy"],
 };
 
-const HERO_SHOWCASE_ITEMS = [
+const HERO_SHOWCASE_ITEMS: Array<{
+  id: string;
+  source: "photocard" | "corporate" | "meme";
+  href: string;
+  badge: { bn: string; en: string };
+  title: { bn: string; en: string };
+}> = [
   {
-    id: "tpl-svg-news-17",
-    source: "photocard" as const,
-    href: "/bangla-photocard-maker/#tpl=tpl-svg-news-17",
-    badge: { bn: "ক্রীড়া নিউজ", en: "Sports Card" },
-    title: { bn: "ক্রিকেট ম্যাচ স্কোরকার্ড", en: "Broadcast Cricket Card" },
+    id: "pc-curated-quote-knowledge-and-humility",
+    source: "photocard",
+    href: "/bangla-photocard-maker/#tpl=pc-curated-quote-knowledge-and-humility",
+    badge: { bn: "বাংলা উক্তি", en: "Quote Card" },
+    title: { bn: "জ্ঞানের প্রকৃত আলো", en: "Light of True Knowledge" },
+  },
+  {
+    id: "meme-curated-chai-stall-philosopher",
+    source: "meme",
+    href: "/bangla-meme-generator/#tpl=meme-curated-chai-stall-philosopher",
+    badge: { bn: "বাংলা মিম", en: "Bangla Meme" },
+    title: { bn: "টং দোকানের দার্শনিক", en: "Chai Stall Philosopher" },
+  },
+  {
+    id: "tpl-svg-news-1",
+    source: "photocard",
+    href: "/bangla-photocard-maker/#tpl=tpl-svg-news-1",
+    badge: { bn: "ব্রেকিং নিউজ", en: "News Card" },
+    title: { bn: "ব্রেকিং নিউজ ফটোকার্ড", en: "Breaking News Red" },
   },
   {
     id: "corp-bcard-svg-7-front",
-    source: "corporate" as const,
+    source: "corporate",
     href: "/visiting-card-maker/#tpl=corp-bcard-svg-7-front",
     badge: { bn: "ভিজিটিং কার্ড", en: "Business Card" },
     title: { bn: "মোজাইক বিজনেস কার্ড", en: "Mosaic Visiting Card" },
-  },
-  {
-    id: "corp-id-svg-10-front",
-    source: "corporate" as const,
-    href: "/id-card-maker/#tpl=corp-id-svg-10-front",
-    badge: { bn: "আইডি কার্ড", en: "ID Card" },
-    title: { bn: "স্কুল ও মাদ্রাসা আইডি", en: "Bangla Student ID" },
-  },
-  {
-    id: "corp-cert-svg-3",
-    source: "corporate" as const,
-    href: "/corporate-branding/#tpl=corp-cert-svg-3",
-    badge: { bn: "বাংলা সনদ", en: "Certificate" },
-    title: { bn: "শৈল্পিক শ্রেষ্ঠত্ব সনদ", en: "Excellence Certificate" },
   },
 ];
 
@@ -472,6 +478,8 @@ export function HomeView({ locale }: { locale: Locale }) {
                 const tpl =
                   item.source === "photocard"
                     ? PHOTOCARD_TEMPLATES.find((p) => p.id === item.id)
+                    : item.source === "meme"
+                    ? MEME_TEMPLATES.find((m) => m.id === item.id)
                     : CORPORATE_TEMPLATES.find((c) => c.id === item.id);
                 return (
                   <Link
