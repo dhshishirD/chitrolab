@@ -92,7 +92,7 @@ const CATEGORY_SHELVES: CategoryShelf[] = [
     },
     seeMoreHref: "/bangla-photocard-maker/",
     seeMoreLabel: { bn: "সব উক্তি ফটোকার্ড দেখুন", en: "See More Quote Cards" },
-    aspectClass: "aspect-[4/5]",
+    aspectClass: "aspect-square",
     gridClass: "grid-cols-2 lg:grid-cols-4",
     items: [
       { id: "pc-curated-quote-riverbank-stillness", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-riverbank-stillness", label: { bn: "নদীর পাড়ে নীরব সময়", en: "Stillness by the River" } },
