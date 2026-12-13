@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ChevronRight, Flag, ShieldCheck } from "lucide-react";
+import { ChevronRight, Flag, ShieldCheck } from "lucide-react";
 import { SITE_CONFIG } from "@/config/site";
 import { getRelatedTools, type ToolDefinition } from "@/config/tools";
 import { getDictionary } from "@/i18n/dictionaries";
@@ -59,27 +59,14 @@ export function ToolPageShell({ tool, locale, children }: ToolPageShellProps) {
         </nav>
 
         {/* Page Heading */}
-        <header className="no-print mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#18181b]">
-              {tool.title[locale]}
-            </h1>
-            <span className="text-xs font-medium text-[#065f46] bg-[#ecfdf5] px-2.5 py-1 rounded-md">
-              {t.toolPage.noLoginNoWatermark}
-            </span>
-          </div>
-          <p className="mt-2 text-sm sm:text-base text-[#52525b]">
+        <header className="no-print mb-5">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#18181b]">
+            {tool.title[locale]}
+          </h1>
+          <p className="mt-1.5 text-sm sm:text-base text-[#52525b]">
             {tool.tagline[locale]}
           </p>
         </header>
-
-        {/* Optional Responsible-Use Safety Notice */}
-        {tool.safetyNotice && (
-          <div className="no-print mb-5 p-3.5 rounded-xl bg-[#fff7ed] border border-[#fed7aa] text-[#9a3412] text-xs sm:text-sm flex items-start gap-2.5">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-            <p>{tool.safetyNotice[locale]}</p>
-          </div>
-        )}
 
         {/* Interactive Tool Surface (Above the Fold) */}
         <section aria-label={tool.shortTitle[locale]} className="mb-8">
@@ -87,18 +74,25 @@ export function ToolPageShell({ tool, locale, children }: ToolPageShellProps) {
         </section>
 
         {/* Privacy & Report Trust Bar */}
-        <div className="no-print mb-10 px-4 py-3 rounded-xl bg-white border border-[#e7e5e0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#52525b]">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#0f766e] shrink-0" />
-            <span>{t.toolPage.privacyBanner}</span>
+        <div className="no-print mb-10 px-4 py-3 rounded-xl bg-white border border-[#e7e5e0] space-y-2 text-xs text-[#52525b]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#0f766e] shrink-0" />
+              <span>{t.toolPage.privacyBanner}</span>
+            </div>
+            <Link
+              href="/report"
+              className="inline-flex items-center gap-1.5 text-[#71717a] hover:text-[#9a3412] font-medium shrink-0"
+            >
+              <Flag className="w-3.5 h-3.5" />
+              <span>{t.toolPage.reportIssue}</span>
+            </Link>
           </div>
-          <Link
-            href="/report"
-            className="inline-flex items-center gap-1.5 text-[#71717a] hover:text-[#9a3412] font-medium shrink-0"
-          >
-            <Flag className="w-3.5 h-3.5" />
-            <span>{t.toolPage.reportIssue}</span>
-          </Link>
+          {tool.safetyNotice && (
+            <p className="pt-2 border-t border-[#f0ede6] text-[11px] text-[#71717a] leading-relaxed">
+              {tool.safetyNotice[locale]}
+            </p>
+          )}
         </div>
 
         {/* Non-intrusive Ad Slot Placeholder (Strictly outside editor, hidden until enabled) */}
