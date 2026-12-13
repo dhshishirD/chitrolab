@@ -10,6 +10,8 @@ export interface BaseLayer {
   opacity?: number;
   locked?: boolean;
   bindingKey?: string;
+  colorToken?: string;
+  strokeToken?: string;
 }
 
 export interface GradientFill {
@@ -18,12 +20,20 @@ export interface GradientFill {
   angle?: number;
 }
 
+export interface ColorTheme {
+  id: string;
+  label: LocalizedText;
+  swatches: string[];
+  tokens: Record<string, string>;
+}
+
 export interface RectLayer extends BaseLayer {
   type: "rect";
   width: number;
   height: number;
   fill: string;
   gradient?: GradientFill;
+  gradientTokens?: { from: string; to: string };
   stroke?: string;
   strokeWidth?: number;
   cornerRadius?: number;
@@ -54,10 +64,15 @@ export interface TextLayer extends BaseLayer {
   shadowBlur?: number;
   shadowOffsetY?: number;
   backgroundColor?: string;
+  backgroundToken?: string;
   backgroundPadding?: number;
   align?: "left" | "center" | "right";
   lineHeight?: number;
+  autoFit?: boolean;
+  maxHeight?: number;
 }
+
+export type ImageMaskShape = "rect" | "circle" | "arch";
 
 export interface ImageSlotLayer extends BaseLayer {
   type: "image-slot";
@@ -65,6 +80,13 @@ export interface ImageSlotLayer extends BaseLayer {
   height: number;
   fit: "cover" | "contain";
   cornerRadius?: number;
+  maskShape?: ImageMaskShape;
+  imageScale?: number;
+  imageOffsetX?: number;
+  imageOffsetY?: number;
+  flipX?: boolean;
+  bottomFade?: boolean;
+  bottomFadeColor?: string;
   transparentBg?: boolean;
   placeholderLabel: LocalizedText;
   src?: string;
@@ -96,8 +118,12 @@ export interface TemplateDocument {
     width: number;
     height: number;
     background: string;
+    backgroundToken?: string;
     gradient?: GradientFill;
+    gradientTokens?: { from: string; to: string };
   };
+  colorThemes?: ColorTheme[];
+  activeThemeId?: string;
   safety: {
     requiresDisclaimer: boolean;
     allowSatireBadge: boolean;

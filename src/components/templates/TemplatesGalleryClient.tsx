@@ -27,6 +27,7 @@ const FILTER_PILLS = [
   { key: "meme", label: { bn: "ভাইরাল মিম", en: "Viral Memes" } },
   { key: "islamic", label: { bn: "ঈদ ও ইসলামিক", en: "Eid & Islamic" } },
   { key: "greeting", label: { bn: "শুভেচ্ছা ও দিবস", en: "Greetings & Days" } },
+  { key: "election", label: { bn: "নির্বাচনী পোস্টার", en: "Election Posters" } },
   { key: "offer", label: { bn: "শপ ও কোচিং অফার", en: "Shop & Offers" } },
 ];
 
@@ -51,6 +52,8 @@ export function TemplatesGalleryClient({ locale }: { locale: Locale }) {
           ? { bn: "ইসলামিক ও ঈদ", en: "Islamic & Eid" }
           : doc.subcategory === "greeting"
           ? { bn: "শুভেচ্ছা কার্ড", en: "Greetings" }
+          : doc.subcategory === "election"
+          ? { bn: "নির্বাচনী পোস্টার", en: "Election Posters" }
           : { bn: "শপ ও অফার", en: "Product & Offer" },
       targetHref: `${getLocalePath("/bangla-photocard-maker", locale)}/#tpl=${doc.id}`,
     }));

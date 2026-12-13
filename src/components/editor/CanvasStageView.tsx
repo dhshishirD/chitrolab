@@ -72,6 +72,11 @@ function ImageSlotNode({
 }) {
   const img = useLoadedImage(layer.src);
   const radius = layer.cornerRadius ?? 0;
+  const maskShape = layer.maskShape ?? "rect";
+  const zoom = Math.max(0.5, layer.imageScale ?? 1);
+  const offX = layer.imageOffsetX ?? 0;
+  const offY = layer.imageOffsetY ?? 0;
+  const flipX = Boolean(layer.flipX);
 
   let drawX = 0;
   let drawY = 0;
@@ -79,15 +84,34 @@ function ImageSlotNode({
   let drawH = layer.height;
 
   if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
-    const scale =
+    const baseScale =
       layer.fit === "cover"
         ? Math.max(layer.width / img.naturalWidth, layer.height / img.naturalHeight)
         : Math.min(layer.width / img.naturalWidth, layer.height / img.naturalHeight);
+    const scale = baseScale * zoom;
     drawW = img.naturalWidth * scale;
     drawH = img.naturalHeight * scale;
-    drawX = (layer.width - drawW) / 2;
-    drawY = (layer.height - drawH) / 2;
+    drawX = (layer.width - drawW) / 2 + offX;
+    drawY = (layer.height - drawH) / 2 + offY;
   }
+
+  const clipPath = (ctx: Konva.Context) => {
+    ctx.beginPath();
+    if (maskShape === "circle") {
+      const r = Math.min(layer.width, layer.height) / 2;
+      ctx.arc(layer.width / 2, layer.height / 2, r, 0, Math.PI * 2);
+    } else if (maskShape === "arch") {
+      const rx = layer.width / 2;
+      const ry = Math.min(layer.width / 2, layer.height * 0.45);
+      ctx.moveTo(0, layer.height);
+      ctx.lineTo(0, ry);
+      ctx.ellipse(rx, ry, rx, ry, 0, Math.PI, 0, false);
+      ctx.lineTo(layer.width, layer.height);
+    } else {
+      ctx.roundRect(0, 0, layer.width, layer.height, radius);
+    }
+    ctx.closePath();
+  };
 
   return (
     <Group
@@ -121,13 +145,7 @@ function ImageSlotNode({
         });
       }}
     >
-      <Group
-        clipFunc={(ctx) => {
-          ctx.beginPath();
-          ctx.roundRect(0, 0, layer.width, layer.height, radius);
-          ctx.closePath();
-        }}
-      >
+      <Group clipFunc={clipPath}>
         {!(img && layer.transparentBg) && (
           <Rect
             x={0}
@@ -140,10 +158,11 @@ function ImageSlotNode({
         {img ? (
           <KonvaImage
             image={img}
-            x={drawX}
+            x={flipX ? drawX + drawW : drawX}
             y={drawY}
             width={drawW}
             height={drawH}
+            scaleX={flipX ? -1 : 1}
           />
         ) : (
           <>
@@ -155,7 +174,11 @@ function ImageSlotNode({
               stroke="#a8a29e"
               strokeWidth={3}
               dash={[14, 10]}
-              cornerRadius={Math.max(0, radius - 4)}
+              cornerRadius={
+                maskShape === "circle"
+                  ? Math.min(layer.width, layer.height) / 2
+                  : Math.max(0, radius - 4)
+              }
             />
             <Text
               x={16}
@@ -165,15 +188,42 @@ function ImageSlotNode({
                 locale === "bn" ? "(ডাবল-ট্যাপ বা নিচে ছবি বাটনে ক্লিক করুন)" : "(Double-tap or click Upload below)"
               }`}
               fontFamily="Hind Siliguri"
-              fontSize={Math.max(18, Math.min(28, Math.round(layer.width * 0.045)))}
+              fontSize={Math.max(16, Math.min(28, Math.round(layer.width * 0.045)))}
               fill="#52525b"
               align="center"
               lineHeight={1.4}
             />
           </>
         )}
+        {layer.bottomFade && (
+          <Rect
+            x={0}
+            y={Math.round(layer.height * 0.68)}
+            width={layer.width}
+            height={Math.round(layer.height * 0.34)}
+            fillLinearGradientStartPoint={{ x: 0, y: 0 }}
+            fillLinearGradientEndPoint={{ x: 0, y: Math.round(layer.height * 0.34) }}
+            fillLinearGradientColorStops={[
+              0,
+              "rgba(0,0,0,0)",
+              1,
+              layer.bottomFadeColor ?? "rgba(15,23,42,0.92)",
+            ]}
+            listening={false}
+          />
+        )}
       </Group>
-      {layer.stroke && (layer.strokeWidth ?? 0) > 0 && (
+      {layer.stroke && (layer.strokeWidth ?? 0) > 0 && maskShape === "circle" && (
+        <Circle
+          x={layer.width / 2}
+          y={layer.height / 2}
+          radius={Math.min(layer.width, layer.height) / 2}
+          stroke={layer.stroke}
+          strokeWidth={layer.strokeWidth}
+          listening={false}
+        />
+      )}
+      {layer.stroke && (layer.strokeWidth ?? 0) > 0 && maskShape !== "circle" && (
         <Rect
           x={0}
           y={0}
@@ -181,12 +231,56 @@ function ImageSlotNode({
           height={layer.height}
           stroke={layer.stroke}
           strokeWidth={layer.strokeWidth}
-          cornerRadius={radius}
+          cornerRadius={maskShape === "arch" ? Math.round(layer.width / 2) : radius}
           listening={false}
         />
       )}
     </Group>
   );
+}
+
+function fitFontSize(
+  text: string,
+  fontFamily: string,
+  baseSize: number,
+  weight: number,
+  boxWidth: number,
+  lineHeight: number,
+  maxHeight?: number
+): number {
+  if (!maxHeight || typeof document === "undefined") return baseSize;
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return baseSize;
+  let size = baseSize;
+  const minSize = Math.max(14, Math.round(baseSize * 0.48));
+  while (size > minSize) {
+    ctx.font = `${weight} ${size}px "${fontFamily}", sans-serif`;
+    const paragraphs = text.split("\n");
+    let lines = 0;
+    for (const p of paragraphs) {
+      const words = p.split(/\s+/).filter(Boolean);
+      if (words.length === 0) {
+        lines += 1;
+        continue;
+      }
+      let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = `${cur} ${words[i]}`;
+        if (ctx.measureText(test).width <= boxWidth) {
+          cur = test;
+        } else {
+          lines += 1;
+          cur = words[i];
+        }
+      }
+      lines += 1;
+    }
+    const totalH = lines * size * lineHeight;
+    if (totalH <= maxHeight) break;
+    size -= 2;
+  }
+  return size;
 }
 
 function TextLayerNode({
@@ -199,10 +293,22 @@ function TextLayerNode({
   onChange: (patch: Partial<TextLayer>) => void;
 }) {
   const pad = layer.backgroundPadding ?? 14;
+  const lh = layer.lineHeight ?? 1.28;
+  const effectiveFontSize = layer.autoFit
+    ? fitFontSize(
+        layer.text,
+        layer.fontFamily,
+        layer.fontSize,
+        layer.fontWeight ?? 700,
+        layer.width,
+        lh,
+        layer.maxHeight
+      )
+    : layer.fontSize;
   const lineCount = Math.max(1, layer.text.split("\n").length);
   const estHeight = Math.max(
-    layer.fontSize * (layer.lineHeight ?? 1.25) * lineCount + pad * 2,
-    layer.fontSize + pad * 2
+    effectiveFontSize * lh * lineCount + pad * 2,
+    effectiveFontSize + pad * 2
   );
 
   return (
@@ -247,7 +353,7 @@ function TextLayerNode({
         width={layer.width}
         text={layer.text}
         fontFamily={layer.fontFamily}
-        fontSize={layer.fontSize}
+        fontSize={effectiveFontSize}
         fontStyle={String(layer.fontWeight ?? 700)}
         fill={layer.fill}
         stroke={layer.stroke}
@@ -257,7 +363,7 @@ function TextLayerNode({
         shadowBlur={layer.shadowBlur ?? 0}
         shadowOpacity={layer.shadowColor ? 0.65 : 0}
         align={layer.align ?? "left"}
-        lineHeight={layer.lineHeight ?? 1.28}
+        lineHeight={lh}
         wrap="word"
         letterSpacing={0}
       />

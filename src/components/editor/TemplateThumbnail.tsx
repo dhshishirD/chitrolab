@@ -43,7 +43,7 @@ export function TemplateThumbnail({
           const gradId = `rgrad-${doc.id}-${layer.id}`;
           const coords = angleToCoords(layer.gradient?.angle ?? 180);
           return (
-            <g key={layer.id}>
+            <g key={layer.id} transform={layer.rotation ? `rotate(${layer.rotation} ${layer.x} ${layer.y})` : undefined}>
               {layer.gradient && (
                 <defs>
                   <linearGradient id={gradId} x1={coords.x1} y1={coords.y1} x2={coords.x2} y2={coords.y2}>
@@ -90,8 +90,14 @@ export function TemplateThumbnail({
         if (layer.type === "image-slot") {
           const clipId = `clip-${doc.id}-${layer.id}`;
           const showFallbackRect = !(layer.transparentBg && layer.src);
+          const isCircle = layer.maskShape === "circle";
+          const rxVal = isCircle
+            ? Math.min(layer.width, layer.height) / 2
+            : layer.maskShape === "arch"
+            ? Math.round(layer.width / 2)
+            : layer.cornerRadius ?? 0;
           return (
-            <g key={layer.id}>
+            <g key={layer.id} transform={layer.rotation ? `rotate(${layer.rotation} ${layer.x} ${layer.y})` : undefined}>
               <defs>
                 <clipPath id={clipId}>
                   <rect
@@ -99,7 +105,7 @@ export function TemplateThumbnail({
                     y={layer.y}
                     width={layer.width}
                     height={layer.height}
-                    rx={layer.cornerRadius ?? 0}
+                    rx={rxVal}
                   />
                 </clipPath>
               </defs>
@@ -109,7 +115,7 @@ export function TemplateThumbnail({
                   y={layer.y}
                   width={layer.width}
                   height={layer.height}
-                  rx={layer.cornerRadius ?? 0}
+                  rx={rxVal}
                   fill="#f2efe9"
                 />
               )}
