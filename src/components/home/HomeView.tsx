@@ -76,13 +76,49 @@ interface CategoryShelf {
   gridClass: string;
   items: Array<{
     id: string;
-    source: "photocard" | "corporate";
+    source: "photocard" | "corporate" | "meme";
     href: string;
     label: { bn: string; en: string };
   }>;
 }
 
 const CATEGORY_SHELVES: CategoryShelf[] = [
+  {
+    id: "bangla-quotes",
+    title: { bn: "নতুন বাংলা উক্তি ও কোট ফটোকার্ড", en: "Latest Bangla Quote Photocards" },
+    subtitle: {
+      bn: "মননশীলতা, প্রজ্ঞা, অনুপ্রেরণা ও জীবনের সুন্দর উক্তি — বাংলা ও ইংরেজি ফন্টে এডিটেবল",
+      en: "Mindfulness, wisdom, resilience & life quotes — fully editable in Bangla",
+    },
+    seeMoreHref: "/bangla-photocard-maker/",
+    seeMoreLabel: { bn: "সব উক্তি ফটোকার্ড দেখুন", en: "See More Quote Cards" },
+    aspectClass: "aspect-[4/5]",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "pc-curated-quote-riverbank-stillness", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-riverbank-stillness", label: { bn: "নদীর পাড়ে নীরব সময়", en: "Stillness by the River" } },
+      { id: "pc-curated-quote-knowledge-and-humility", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-knowledge-and-humility", label: { bn: "জ্ঞানের প্রকৃত আলো", en: "Light of True Knowledge" } },
+      { id: "pc-curated-quote-trust-in-the-almighty", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-trust-in-the-almighty", label: { bn: "তাওয়াক্কুল ও ভরসা", en: "Sufficient Is Reliance" } },
+      { id: "pc-curated-quote-beauty-of-the-journey", source: "photocard", href: "/bangla-photocard-maker/#tpl=pc-curated-quote-beauty-of-the-journey", label: { bn: "সুন্দর পথচলা", en: "Joy of the Open Road" } },
+    ],
+  },
+  {
+    id: "bangla-memes",
+    title: { bn: "নতুন বাংলা ও দেশি মিম টেমপ্লেট", en: "Latest Bangla & Desi Meme Templates" },
+    subtitle: {
+      bn: "টং দোকানের আড্ডা, অফিস, বন্ধুত্ব ও ভাইরাল রিঅ্যাকশন মিম — ১ ক্লিকে এডিট করুন",
+      en: "Tong adda, office, friendship & viral reaction memes — edit in one click",
+    },
+    seeMoreHref: "/bangla-meme-generator/",
+    seeMoreLabel: { bn: "সব মিম টেমপ্লেট দেখুন", en: "See More Meme Templates" },
+    aspectClass: "aspect-square",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "meme-curated-chai-stall-philosopher", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-chai-stall-philosopher", label: { bn: "টং দোকানের দার্শনিক", en: "Chai Stall Philosopher" } },
+      { id: "meme-curated-desi-math-brain", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-desi-math-brain", label: { bn: "হিসাব মেলে না ভাই", en: "Desi Math Brain" } },
+      { id: "meme-curated-midnight-phone-with-cat", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-midnight-phone-with-cat", label: { bn: "রাত ৩টায় ফোনের স্ক্রিন", en: "Midnight Phone Check" } },
+      { id: "meme-curated-desi-sains-stonks", source: "meme", href: "/bangla-meme-generator/#tpl=meme-curated-desi-sains-stonks", label: { bn: "সায়েন্স (দেশি স্টংকস)", en: "Sains (Desi Stonks)" } },
+    ],
+  },
   {
     id: "news-infographics",
     title: { bn: "নিউজ ও ইনফোগ্রাফিক ফটোকার্ড", en: "News & Infographic Photocards" },
@@ -531,6 +567,8 @@ export function HomeView({ locale }: { locale: Locale }) {
                 const tpl =
                   item.source === "photocard"
                     ? PHOTOCARD_TEMPLATES.find((p) => p.id === item.id)
+                    : item.source === "meme"
+                    ? MEME_TEMPLATES.find((m) => m.id === item.id)
                     : CORPORATE_TEMPLATES.find((c) => c.id === item.id);
                 if (!tpl) return null;
                 return (
