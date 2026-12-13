@@ -12,12 +12,12 @@ import {
   FileSpreadsheet,
   FileText,
   IdCard,
+  Layers,
   Lock,
   Palette,
   Receipt,
   Search,
   ShieldCheck,
-  Sparkles,
   X,
 } from "lucide-react";
 import { TOOLS, type ToolCategory, type ToolDefinition } from "@/config/tools";
@@ -26,42 +26,152 @@ import { getLocalePath, type Locale } from "@/i18n/types";
 import { getRecentTools, type RecentToolUsage } from "@/lib/storage/recent";
 import { CORPORATE_TEMPLATES } from "@/data/templates/corporate";
 import { PHOTOCARD_TEMPLATES } from "@/data/templates/photocards";
+import { MEME_TEMPLATES } from "@/data/templates/memes";
 import { TemplateThumbnail } from "@/components/editor/TemplateThumbnail";
 import { ToolIcon } from "@/components/ui/ToolIcon";
 
 const QUICK_SEARCH_CHIPS: Record<Locale, string[]> = {
-  bn: ["আইডি কার্ড", "বিজনেস কার্ড", "ফটোকার্ড", "বিয়ের কার্ড", "মিম", "300x300", "বিজয়"],
-  en: ["id card", "visiting card", "photocard", "wedding", "meme", "300x300", "bijoy"],
+  bn: ["আইডি কার্ড", "বিজনেস কার্ড", "ফটোকার্ড", "লেটারহেড", "সার্টিফিকেট", "300x300", "বিজয়"],
+  en: ["id card", "visiting card", "photocard", "letterhead", "certificate", "300x300", "bijoy"],
 };
 
 const HERO_SHOWCASE_ITEMS = [
   {
-    id: "pc-news-tv-breaking",
+    id: "tpl-svg-news-17",
     source: "photocard" as const,
-    href: "/bangla-photocard-maker/#tpl=pc-news-tv-breaking",
-    badge: { bn: "নিউজ কার্ড", en: "TV News" },
-    title: { bn: "ব্রেকিং নিউজ ফটোকার্ড", en: "TV Breaking News" },
+    href: "/bangla-photocard-maker/#tpl=tpl-svg-news-17",
+    badge: { bn: "ক্রীড়া নিউজ", en: "Sports Card" },
+    title: { bn: "ক্রিকেট ম্যাচ স্কোরকার্ড", en: "Broadcast Cricket Card" },
   },
   {
-    id: "pc-quote-circle-cutout",
-    source: "photocard" as const,
-    href: "/bangla-photocard-maker/#tpl=pc-quote-circle-cutout",
-    badge: { bn: "উক্তি ও কাটআউট", en: "Quote Cutout" },
-    title: { bn: "সার্কেল পোর্ট্রেট উক্তি", en: "Circle Quote Card" },
-  },
-  {
-    id: "corp-id-student-academic",
+    id: "corp-bcard-svg-7-front",
     source: "corporate" as const,
-    href: "/id-card-maker/#tpl=corp-id-student-academic",
+    href: "/visiting-card-maker/#tpl=corp-bcard-svg-7-front",
+    badge: { bn: "ভিজিটিং কার্ড", en: "Business Card" },
+    title: { bn: "মোজাইক বিজনেস কার্ড", en: "Mosaic Visiting Card" },
+  },
+  {
+    id: "corp-id-svg-10-front",
+    source: "corporate" as const,
+    href: "/id-card-maker/#tpl=corp-id-svg-10-front",
     badge: { bn: "আইডি কার্ড", en: "ID Card" },
-    title: { bn: "শিক্ষার্থী আইডি কার্ড", en: "Student ID Card" },
+    title: { bn: "স্কুল ও মাদ্রাসা আইডি", en: "Bangla Student ID" },
   },
   {
-    id: "corp-bcard-doctor-luxury",
+    id: "corp-cert-svg-3",
     source: "corporate" as const,
-    href: "/visiting-card-maker/#tpl=corp-bcard-doctor-luxury",
-    badge: { bn: "ভিজিটিং কার্ড", en: "Visiting Card" },
-    title: { bn: "ডাক্তার ও ব্যবসা কার্ড", en: "Doctor Visiting Card" },
+    href: "/corporate-branding/#tpl=corp-cert-svg-3",
+    badge: { bn: "বাংলা সনদ", en: "Certificate" },
+    title: { bn: "শৈল্পিক শ্রেষ্ঠত্ব সনদ", en: "Excellence Certificate" },
+  },
+];
+
+interface CategoryShelf {
+  id: string;
+  title: { bn: string; en: string };
+  subtitle: { bn: string; en: string };
+  seeMoreHref: string;
+  seeMoreLabel: { bn: string; en: string };
+  aspectClass: string;
+  gridClass: string;
+  items: Array<{
+    id: string;
+    source: "photocard" | "corporate";
+    href: string;
+    label: { bn: string; en: string };
+  }>;
+}
+
+const CATEGORY_SHELVES: CategoryShelf[] = [
+  {
+    id: "news-infographics",
+    title: { bn: "নিউজ ও ইনফোগ্রাফিক ফটোকার্ড", en: "News & Infographic Photocards" },
+    subtitle: {
+      bn: "ব্রেকিং নিউজ, টাইমলাইন, ডেটা টেবিল ও স্পোর্টস স্কোরকার্ড — সব বাংলা ফন্টে এডিটেবল",
+      en: "Breaking news, timelines, data tables & sports scorecards — fully editable",
+    },
+    seeMoreHref: "/bangla-photocard-maker/",
+    seeMoreLabel: { bn: "সব নিউজ ফটোকার্ড দেখুন", en: "See More News Cards" },
+    aspectClass: "aspect-[4/5]",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "tpl-svg-news-1", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-1", label: { bn: "ব্রেকিং নিউজ রেড", en: "Breaking News Red" } },
+      { id: "tpl-svg-news-2", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-2", label: { bn: "টাইমলাইন ইনফোগ্রাফিক", en: "Timeline Infographic" } },
+      { id: "tpl-svg-news-17", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-17", label: { bn: "ক্রিকেট স্কোরকার্ড", en: "Cricket Scorecard" } },
+      { id: "tpl-svg-news-18", source: "photocard", href: "/bangla-photocard-maker/#tpl=tpl-svg-news-18", label: { bn: "তুলনামূলক তথ্যচিত্র", en: "Comparison Table" } },
+    ],
+  },
+  {
+    id: "business-cards",
+    title: { bn: "বিজনেস ও ভিজিটিং কার্ড (300 DPI)", en: "Business & Visiting Cards (300 DPI)" },
+    subtitle: {
+      bn: "কর্পোরেট ও আধুনিক ভিজিটিং কার্ড — ফ্রন্ট ও ব্যাক সাইডসহ প্রিন্ট-রেডি ডাউনলোড",
+      en: "Modern corporate visiting cards — Front & Back print-ready templates",
+    },
+    seeMoreHref: "/visiting-card-maker/",
+    seeMoreLabel: { bn: "সব বিজনেস কার্ড দেখুন", en: "See More Visiting Cards" },
+    aspectClass: "aspect-[7/4]",
+    gridClass: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "corp-bcard-svg-1-front", source: "corporate", href: "/visiting-card-maker/#tpl=corp-bcard-svg-1-front", label: { bn: "নেভি ও রেড স্প্লিট", en: "Navy & Red Split" } },
+      { id: "corp-bcard-svg-7-front", source: "corporate", href: "/visiting-card-maker/#tpl=corp-bcard-svg-7-front", label: { bn: "সায়ান ট্রায়াঙ্গেল মোজাইক", en: "Cyan Triangle Mosaic" } },
+      { id: "corp-bcard-svg-8-front", source: "corporate", href: "/visiting-card-maker/#tpl=corp-bcard-svg-8-front", label: { bn: "ক্রিমসন রিবন ও ওয়েভ", en: "Crimson Ribbon Wave" } },
+      { id: "corp-bcard-svg-2-front", source: "corporate", href: "/visiting-card-maker/#tpl=corp-bcard-svg-2-front", label: { bn: "লাইম গ্রিন কর্পোরেট", en: "Lime Green Corporate" } },
+    ],
+  },
+  {
+    id: "id-cards",
+    title: { bn: "আইডি কার্ড — স্কুল, প্রেস ও অফিস", en: "ID Cards — School, Press & Office" },
+    subtitle: {
+      bn: "শিক্ষার্থী, সাংবাদিক, কর্পোরেট ও স্টাফ আইডি কার্ড (ছবি ও QR কোডসহ)",
+      en: "Student, Press, Corporate & Staff ID cards with photo upload & QR code",
+    },
+    seeMoreHref: "/id-card-maker/",
+    seeMoreLabel: { bn: "সব আইডি কার্ড দেখুন", en: "See More ID Cards" },
+    aspectClass: "aspect-[5/8]",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "corp-id-svg-10-front", source: "corporate", href: "/id-card-maker/#tpl=corp-id-svg-10-front", label: { bn: "বাংলা মাদ্রাসা ও স্কুল আইডি", en: "Bangla Student ID" } },
+      { id: "corp-id-svg-7", source: "corporate", href: "/id-card-maker/#tpl=corp-id-svg-7", label: { bn: "ক্লাসিক প্রেস আইডি কার্ড", en: "Classic Press ID" } },
+      { id: "corp-id-svg-1-front", source: "corporate", href: "/id-card-maker/#tpl=corp-id-svg-1-front", label: { bn: "ইউনিভার্সিটি আইডি কার্ড", en: "University ID Card" } },
+      { id: "corp-id-svg-2-front", source: "corporate", href: "/id-card-maker/#tpl=corp-id-svg-2-front", label: { bn: "কর্পোরেট নেভি ও লাইম", en: "Corporate Navy & Lime" } },
+    ],
+  },
+  {
+    id: "letterheads",
+    title: { bn: "কর্পোরেট লেটারহেড ও বাংলা অফিসিয়াল প্যাড", en: "Corporate Letterheads & Bangla Pads" },
+    subtitle: {
+      bn: "A4 সাইজের বাংলা ও ইংরেজি কোম্পানি প্যাড, স্কুল নোটিশ প্যাড ও ইনভয়েস হেড",
+      en: "A4 Bangla & English official letterheads, academy pads & corporate headers",
+    },
+    seeMoreHref: "/corporate-branding/",
+    seeMoreLabel: { bn: "সব লেটারহেড দেখুন", en: "See More Letterheads" },
+    aspectClass: "aspect-[3/4]",
+    gridClass: "grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "corp-lh-svg-8", source: "corporate", href: "/corporate-branding/#tpl=corp-lh-svg-8", label: { bn: "বাংলা কর্পোরেট প্যাড", en: "Bangla Corporate Pad" } },
+      { id: "corp-lh-svg-11", source: "corporate", href: "/corporate-branding/#tpl=corp-lh-svg-11", label: { bn: "বাংলা একাডেমি প্যাড", en: "Bangla Academy Pad" } },
+      { id: "corp-lh-svg-4", source: "corporate", href: "/corporate-branding/#tpl=corp-lh-svg-4", label: { bn: "নেভি ও ক্রিমসন হেডার", en: "Navy & Crimson Pad" } },
+      { id: "corp-lh-svg-3", source: "corporate", href: "/corporate-branding/#tpl=corp-lh-svg-3", label: { bn: "টিল-নেভি ডায়মন্ড প্যাড", en: "Teal-Navy Diamond" } },
+    ],
+  },
+  {
+    id: "certificates",
+    title: { bn: "সার্টিফিকেট ও বাংলা সনদপত্র", en: "Certificates & Bangla Awards" },
+    subtitle: {
+      bn: "প্রশিক্ষণ সনদ, স্কুল প্রতিযোগিতা, মাদ্রাসা ও কর্পোরেট অ্যাওয়ার্ড সার্টিফিকেট",
+      en: "Training certificates, school competitions, awards & bilingual diplomas",
+    },
+    seeMoreHref: "/corporate-branding/",
+    seeMoreLabel: { bn: "সব সার্টিফিকেট দেখুন", en: "See More Certificates" },
+    aspectClass: "aspect-[4/3]",
+    gridClass: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
+    items: [
+      { id: "corp-cert-svg-3", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-3", label: { bn: "শৈল্পিক শ্রেষ্ঠত্ব সনদ", en: "Bangla Excellence Award" } },
+      { id: "corp-cert-svg-7", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-7", label: { bn: "অ্যাম্বার ও টিল সার্টিফিকেট", en: "Amber & Teal Certificate" } },
+      { id: "corp-cert-svg-2", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-2", label: { bn: "এমারেল্ড ওয়েভ ও মেডেল", en: "Emerald Wave & Medal" } },
+      { id: "corp-cert-svg-9", source: "corporate", href: "/corporate-branding/#tpl=corp-cert-svg-9", label: { bn: "ঐতিহ্যবাহী গোল্ড সনদপত্র", en: "Traditional Gold Sonod" } },
+    ],
   },
 ];
 
@@ -169,7 +279,7 @@ function CorporateItemIcon({ name }: { name: (typeof CORPORATE_QUICK_ITEMS)[numb
     case "file-text":
       return <FileText className={cls} />;
     case "sparkles":
-      return <Sparkles className={cls} />;
+      return <Layers className={cls} />;
     case "award":
       return <Award className={cls} />;
     case "palette":
@@ -231,24 +341,22 @@ export function HomeView({ locale }: { locale: Locale }) {
       <section className="pt-7 pb-10 sm:pt-10 sm:pb-12 border-b border-[#e5e1d8]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#eef7f5] border border-[#cde8e2] text-xs font-semibold text-[#0d5c54]">
-              <span>
-                {isBn
-                  ? "১০০% ফ্রি · ওয়াটারমার্ক নেই · লগইন ছাড়াই"
-                  : "100% Free · Zero Watermark · No Login"}
-              </span>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#0d5c54]">
+              {isBn
+                ? "বাংলা ডিজাইন ও প্রিন্ট স্টুডিও · ওয়াটারমার্কমুক্ত"
+                : "Bangla Design & Print Studio · Browser-Based"}
+            </p>
 
             <div>
-              <h1 className="text-2xl sm:text-4xl lg:text-[2.6rem] font-bold tracking-tight text-[#141817] leading-[1.2]">
+              <h1 className="text-2xl sm:text-4xl lg:text-[2.5rem] font-bold tracking-tight text-[#141817] leading-[1.18]">
                 {isBn
-                  ? "ফটোকার্ড, আইডি কার্ড ও ভিজিটিং কার্ড বানান ১ মিনিটে"
-                  : "Design Photocards, ID Cards & Visiting Cards in 1 Minute"}
+                  ? "বাংলা ফটোকার্ড, আইডি ও ভিজিটিং কার্ড স্টুডিও"
+                  : "Bangla Photocard, ID & Business Card Studio"}
               </h1>
               <p className="mt-3 text-sm sm:text-base text-[#4a524f] leading-relaxed max-w-xl">
                 {isBn
-                  ? "বাংলা নিউজ ফটোকার্ড, উক্তি, ডিপি ফ্রেম, অফিস/স্কুল আইডি, বিয়ের দাওয়াত, পাসপোর্ট ছবি ও PDF টুলস — সব এক জায়গায় সরাসরি ব্রাউজারে।"
-                  : "Bangla news photocards, quotes, DP frames, office & student IDs, wedding invites, passport photos & PDF tools — directly in your browser."}
+                  ? "সরাসরি ব্রাউজারে নিউজ ফটোকার্ড, কর্পোরেট আইডি, ভিজিটিং কার্ড, লেটারহেড ও সনদপত্র তৈরি করে 300 DPI PNG বা প্রিন্ট PDF ডাউনলোড করুন।"
+                  : "Create news photocards, corporate IDs, visiting cards, letterheads and certificates directly in your browser with 300 DPI PNG & print PDF export."}
               </p>
             </div>
 
@@ -257,7 +365,11 @@ export function HomeView({ locale }: { locale: Locale }) {
                 href={getLocalePath("/templates", locale)}
                 className="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold inline-flex items-center gap-2"
               >
-                <span>{isBn ? "সব টেমপ্লেট দেখুন (৭২টি)" : "Explore Templates (72)"}</span>
+                <span>
+                  {isBn
+                    ? `সব টেমপ্লেট দেখুন (${PHOTOCARD_TEMPLATES.length + CORPORATE_TEMPLATES.length + MEME_TEMPLATES.length}টি)`
+                    : `Explore All ${PHOTOCARD_TEMPLATES.length + CORPORATE_TEMPLATES.length + MEME_TEMPLATES.length} Templates`}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
@@ -308,7 +420,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                       setCategory("all");
                       setQuery(chip);
                     }}
-                    className="px-2.5 py-1 rounded-full bg-white border border-[#e5e1d8] text-[#4a524f] hover:border-[#0d5c54] hover:text-[#0d5c54] transition-colors cursor-pointer"
+                    className="px-2.5 py-1 rounded-md bg-white border border-[#e5e1d8] text-[#4a524f] hover:border-[#0d5c54] hover:text-[#0d5c54] transition-colors cursor-pointer"
                   >
                     {chip}
                   </button>
@@ -331,7 +443,7 @@ export function HomeView({ locale }: { locale: Locale }) {
                     href={getLocalePath(item.href, locale)}
                     className="bg-white rounded-2xl border border-[#e5e1d8] p-2.5 shadow-xs hover:shadow-md transition-all group"
                   >
-                    <div className="aspect-square w-full rounded-xl overflow-hidden bg-[#141817] border border-[#e5e1d8]">
+                    <div className="aspect-square w-full rounded-lg overflow-hidden bg-[#f8fafc] border border-[#e5e1d8] p-1.5">
                       {tpl && <TemplateThumbnail doc={tpl} className="w-full h-full" />}
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-1.5 px-0.5">
@@ -390,6 +502,60 @@ export function HomeView({ locale }: { locale: Locale }) {
         </section>
       )}
 
+      {/* Categorical Visual Template Shelves (Each with See More) */}
+      {!query &&
+        CATEGORY_SHELVES.map((shelf) => (
+          <section
+            key={shelf.id}
+            aria-labelledby={`shelf-${shelf.id}`}
+            className="py-8 border-b border-[#e5e1d8]"
+            style={{ contentVisibility: "auto", containIntrinsicSize: "420px" }}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 mb-4">
+              <div>
+                <h2 id={`shelf-${shelf.id}`} className="text-lg sm:text-xl font-bold text-[#141817]">
+                  {shelf.title[locale]}
+                </h2>
+                <p className="text-xs sm:text-sm text-[#4a524f] mt-0.5">{shelf.subtitle[locale]}</p>
+              </div>
+              <Link
+                href={getLocalePath(shelf.seeMoreHref, locale)}
+                className="text-xs sm:text-sm font-semibold text-[#0d5c54] hover:underline inline-flex items-center gap-1 shrink-0"
+              >
+                <span>{shelf.seeMoreLabel[locale]}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <div className={`grid ${shelf.gridClass} gap-3.5`}>
+              {shelf.items.map((item) => {
+                const tpl =
+                  item.source === "photocard"
+                    ? PHOTOCARD_TEMPLATES.find((p) => p.id === item.id)
+                    : CORPORATE_TEMPLATES.find((c) => c.id === item.id);
+                if (!tpl) return null;
+                return (
+                  <Link
+                    key={item.id}
+                    href={getLocalePath(item.href, locale)}
+                    className="bg-white rounded-xl border border-[#e2dfd7] p-2 hover:border-[#0d5c54] hover:shadow-sm transition-all group"
+                  >
+                    <div
+                      className={`${shelf.aspectClass} w-full rounded-lg overflow-hidden bg-[#f8fafc] border border-[#e5e1d8]`}
+                    >
+                      <TemplateThumbnail doc={tpl} className="w-full h-full" />
+                    </div>
+                    <div className="mt-2 px-1">
+                      <span className="block text-xs sm:text-sm font-semibold text-[#141817] truncate group-hover:text-[#0d5c54]">
+                        {item.label[locale]}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
       {/* Dedicated Corporate Branding & Print Suite Showcase */}
       {!query && (
         <section
@@ -416,7 +582,11 @@ export function HomeView({ locale }: { locale: Locale }) {
               href={getLocalePath("/corporate-branding", locale)}
               className="text-sm font-semibold text-[#0d5c54] hover:underline inline-flex items-center gap-1 shrink-0"
             >
-              <span>{isBn ? "সব ২০টি কর্পোরেট টেমপ্লেট" : "View all 20 templates"}</span>
+              <span>
+                {isBn
+                  ? `সব ${CORPORATE_TEMPLATES.length}টি কর্পোরেট টেমপ্লেট`
+                  : `View all ${CORPORATE_TEMPLATES.length} templates`}
+              </span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
