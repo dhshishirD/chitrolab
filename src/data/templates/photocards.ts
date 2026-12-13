@@ -1,5 +1,6 @@
 import type { TemplateDocument } from "@/lib/editor/types";
 import { SVG_POSTER_TEMPLATES } from "./svg-posters";
+import { SVG_NEWS_CARD_TEMPLATES } from "./svg-news-cards";
 
 export const PHOTOCARD_SUBCATEGORIES = [
   { id: "news", label: { bn: "নিউজ কার্ড", en: "News Card" } },
@@ -12,6 +13,7 @@ export const PHOTOCARD_SUBCATEGORIES = [
 ];
 
 export const PHOTOCARD_TEMPLATES: TemplateDocument[] = [
+  ...SVG_NEWS_CARD_TEMPLATES,
   ...SVG_POSTER_TEMPLATES,
   {
     id: "tpl-bd-election-chairman-wave",
