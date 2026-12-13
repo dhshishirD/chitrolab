@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, ChevronRight, ShieldCheck } from "lucide-react";
+import { ChevronRight, ShieldCheck } from "lucide-react";
 import {
   TEMPLATE_CATEGORIES,
   getTemplateCategory,
@@ -70,19 +70,12 @@ export function TemplateCategoryView({
         </ol>
       </nav>
 
-      <header className="mb-6">
+      <header className="mb-5">
         <h1 className="text-2xl sm:text-3xl font-bold text-[#18181b]">
           {cat.title[locale]}
         </h1>
-        <p className="mt-2 text-sm sm:text-base text-[#52525b]">{cat.intro[locale]}</p>
+        <p className="mt-1.5 text-sm sm:text-base text-[#52525b]">{cat.intro[locale]}</p>
       </header>
-
-      {cat.safetyNotice && (
-        <div className="mb-5 p-3.5 rounded-xl bg-[#fff7ed] border border-[#fed7aa] text-[#9a3412] text-xs sm:text-sm flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <p>{cat.safetyNotice[locale]}</p>
-        </div>
-      )}
 
       <section className="mb-8">
         <StudioWorkspace
@@ -94,9 +87,16 @@ export function TemplateCategoryView({
         />
       </section>
 
-      <div className="mb-8 px-4 py-3 rounded-xl bg-white border border-[#e7e5e0] flex items-center gap-2 text-xs text-[#52525b]">
-        <ShieldCheck className="w-4 h-4 text-[#0f766e] shrink-0" />
-        <span>{t.toolPage.privacyBanner}</span>
+      <div className="mb-8 px-4 py-3 rounded-xl bg-white border border-[#e7e5e0] space-y-2 text-xs text-[#52525b]">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-[#0f766e] shrink-0" />
+          <span>{t.toolPage.privacyBanner}</span>
+        </div>
+        {cat.safetyNotice && (
+          <p className="pt-2 border-t border-[#f0ede6] text-[11px] text-[#71717a] leading-relaxed">
+            {cat.safetyNotice[locale]}
+          </p>
+        )}
       </div>
 
       {cat.faqs.length > 0 && (
