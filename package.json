@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "postbuild": "find out/_next/static/media -name '*.wasm' -size +24M -delete 2>/dev/null || true",
+    "postbuild": "node -e \"const fs=require('fs'),p=require('path'),d='out/_next/static/media';if(fs.existsSync(d))for(const f of fs.readdirSync(d)){const fp=p.join(d,f);if(f.endsWith('.wasm')&&fs.statSync(fp).size>24*1024*1024)fs.unlinkSync(fp);}\"",
     "start": "next start",
     "lint": "eslint"
   },

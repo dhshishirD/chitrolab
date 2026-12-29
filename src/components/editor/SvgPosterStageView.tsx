@@ -57,9 +57,30 @@ function fitAllSvgTexts(svg: SVGSVGElement) {
     const group = el.closest(".t");
     const maxAttr = group?.getAttribute("data-max");
     const maxLen = maxAttr ? Number(maxAttr) : 1020;
+
+    // Preserve original font-size so repeated edits restore cleanly
+    let baseFsAttr = el.getAttribute("data-base-fs");
+    if (!baseFsAttr) {
+      const rawFs = el.getAttribute("font-size") || window.getComputedStyle(el).fontSize;
+      const parsed = parseFloat(rawFs || "");
+      if (Number.isFinite(parsed) && parsed > 0) {
+        baseFsAttr = String(parsed);
+        el.setAttribute("data-base-fs", baseFsAttr);
+      }
+    }
+    if (baseFsAttr) {
+      el.setAttribute("font-size", baseFsAttr);
+    }
+
     el.removeAttribute("textLength");
     el.removeAttribute("lengthAdjust");
     try {
+      const len = el.getComputedTextLength();
+      if (len > maxLen && baseFsAttr) {
+        const baseFs = parseFloat(baseFsAttr);
+        const ratio = Math.max(0.62, (maxLen / len) * 0.98);
+        el.setAttribute("font-size", String(Math.round(baseFs * ratio * 10) / 10));
+      }
       if (el.getComputedTextLength() > maxLen) {
         el.setAttribute("textLength", String(maxLen));
         el.setAttribute("lengthAdjust", "spacingAndGlyphs");

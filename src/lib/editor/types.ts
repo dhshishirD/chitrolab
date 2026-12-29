@@ -117,13 +117,23 @@ export interface StickerLayer extends BaseLayer {
   fontSize: number;
 }
 
+export interface IconLayer extends BaseLayer {
+  type: "icon";
+  src: string;
+  label?: string;
+  width: number;
+  height: number;
+  tint?: string;
+}
+
 export type CanvasLayer =
   | RectLayer
   | PathLayer
   | CircleLayer
   | TextLayer
   | ImageSlotLayer
-  | StickerLayer;
+  | StickerLayer
+  | IconLayer;
 
 export interface TemplateDocument {
   id: string;

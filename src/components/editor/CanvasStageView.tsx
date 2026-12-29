@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type Konva from "konva";
+import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import {
   Circle,
   Group,
   Image as KonvaImage,
   Layer,
+  Line,
   Path,
   Rect,
   Stage,
@@ -15,6 +17,7 @@ import {
 } from "react-konva";
 import type {
   CanvasLayer,
+  IconLayer,
   ImageSlotLayer,
   TemplateDocument,
   TextLayer,
@@ -30,6 +33,7 @@ interface CanvasStageViewProps {
   onSelect: (id: string | null) => void;
   onUpdateLayer: (id: string, patch: Partial<CanvasLayer>) => void;
   onSlotUploadRequest: (slotId: string) => void;
+  onTextEditRequest?: (textId: string) => void;
 }
 
 function useLoadedImage(src?: string): HTMLImageElement | null {
@@ -56,6 +60,67 @@ function useLoadedImage(src?: string): HTMLImageElement | null {
   }, [src]);
 
   return img;
+}
+
+function IconLayerNode({
+  layer,
+  onSelect,
+  onChange,
+}: {
+  layer: IconLayer;
+  onSelect: () => void;
+  onChange: (patch: Partial<IconLayer>) => void;
+}) {
+  const img = useLoadedImage(layer.src);
+  const tintedImage = useMemo(() => {
+    if (!img || typeof document === "undefined") return null;
+    if (!layer.tint) return img;
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth || 256;
+    c.height = img.naturalHeight || 256;
+    const ctx = c.getContext("2d");
+    if (!ctx) return img;
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    ctx.globalCompositeOperation = "source-in";
+    ctx.fillStyle = layer.tint;
+    ctx.fillRect(0, 0, c.width, c.height);
+    return c;
+  }, [img, layer.tint]);
+
+  if (!tintedImage) return null;
+
+  return (
+    <KonvaImage
+      id={layer.id}
+      image={tintedImage}
+      x={layer.x}
+      y={layer.y}
+      width={layer.width}
+      height={layer.height}
+      rotation={layer.rotation ?? 0}
+      opacity={layer.opacity ?? 1}
+      draggable={!layer.locked}
+      onClick={onSelect}
+      onTap={onSelect}
+      onDragEnd={(e) =>
+        onChange({ x: Math.round(e.target.x()), y: Math.round(e.target.y()) })
+      }
+      onTransformEnd={(e) => {
+        const n = e.target;
+        const sx = n.scaleX();
+        const sy = n.scaleY();
+        n.scaleX(1);
+        n.scaleY(1);
+        onChange({
+          x: Math.round(n.x()),
+          y: Math.round(n.y()),
+          width: Math.max(20, Math.round(layer.width * sx)),
+          height: Math.max(20, Math.round(layer.height * sy)),
+          rotation: Math.round(n.rotation()),
+        });
+      }}
+    />
+  );
 }
 
 function ImageSlotNode({
@@ -292,10 +357,12 @@ function TextLayerNode({
   layer,
   onSelect,
   onChange,
+  onEditRequest,
 }: {
   layer: TextLayer;
   onSelect: () => void;
   onChange: (patch: Partial<TextLayer>) => void;
+  onEditRequest?: () => void;
 }) {
   const pad = layer.backgroundPadding ?? 14;
   const lh = layer.lineHeight ?? 1.28;
@@ -344,6 +411,8 @@ function TextLayerNode({
       draggable={!layer.locked}
       onClick={onSelect}
       onTap={onSelect}
+      onDblClick={onEditRequest}
+      onDblTap={onEditRequest}
       onDragEnd={(e) => {
         onChange({ x: Math.round(e.target.x()), y: Math.round(e.target.y()) });
       }}
@@ -403,11 +472,24 @@ export function CanvasStageView({
   onSelect,
   onUpdateLayer,
   onSlotUploadRequest,
+  onTextEditRequest,
 }: CanvasStageViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const trRef = useRef<Konva.Transformer>(null);
   const [stageScale, setStageScale] = useState(0.42);
+  const [userZoom, setUserZoom] = useState<number | null>(null);
+  const [guides, setGuides] = useState<Array<{ points: number[] }>>([]);
   const [fontTick, setFontTick] = useState(0);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(pointer: coarse)");
+    const update = () => setIsTouchDevice(mq.matches);
+    update();
+    mq.addEventListener?.("change", update);
+    return () => mq.removeEventListener?.("change", update);
+  }, []);
 
   useEffect(() => {
     if (typeof document === "undefined" || !("fonts" in document)) return;
@@ -430,7 +512,10 @@ export function CanvasStageView({
     function recalc() {
       if (!el) return;
       const availW = Math.max(240, el.clientWidth - 40);
-      const maxPreviewH = 540;
+      const maxPreviewH =
+        typeof window !== "undefined"
+          ? Math.max(460, Math.min(760, window.innerHeight - 250))
+          : 540;
       const scaleW = availW / doc.canvas.width;
       const scaleH = maxPreviewH / doc.canvas.height;
       setStageScale(Math.min(scaleW, scaleH, 1));
@@ -439,7 +524,11 @@ export function CanvasStageView({
     recalc();
     const ro = new ResizeObserver(recalc);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", recalc);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", recalc);
+    };
   }, [doc.canvas.width, doc.canvas.height]);
 
   useEffect(() => {
@@ -463,36 +552,117 @@ export function CanvasStageView({
     tr.getLayer()?.batchDraw();
   }, [selectedId, doc.layers, stageRef]);
 
-  const displayW = Math.round(doc.canvas.width * stageScale);
-  const displayH = Math.round(doc.canvas.height * stageScale);
+  const effectiveScale = userZoom ?? stageScale;
+  const displayW = Math.round(doc.canvas.width * effectiveScale);
+  const displayH = Math.round(doc.canvas.height * effectiveScale);
+
+  function handleLayerDragMove(e: Konva.KonvaEventObject<DragEvent>) {
+    const node = e.target;
+    const layer = node.getLayer();
+    if (!layer || node.getClassName() === "Transformer") return;
+
+    const box = node.getClientRect({ skipShadow: true, relativeTo: layer });
+    const snapDist = 10;
+    const cw = doc.canvas.width;
+    const ch = doc.canvas.height;
+    const nextGuides: Array<{ points: number[] }> = [];
+
+    const xTargets = [
+      { pos: cw / 2, nodePos: box.x + box.width / 2 },
+      { pos: 48, nodePos: box.x },
+      { pos: cw - 48, nodePos: box.x + box.width },
+    ];
+    for (const t of xTargets) {
+      const diff = t.pos - t.nodePos;
+      if (Math.abs(diff) <= snapDist) {
+        node.x(node.x() + diff);
+        nextGuides.push({ points: [t.pos, 0, t.pos, ch] });
+        break;
+      }
+    }
+
+    const yTargets = [
+      { pos: ch / 2, nodePos: box.y + box.height / 2 },
+      { pos: 48, nodePos: box.y },
+      { pos: ch - 48, nodePos: box.y + box.height },
+    ];
+    for (const t of yTargets) {
+      const diff = t.pos - t.nodePos;
+      if (Math.abs(diff) <= snapDist) {
+        node.y(node.y() + diff);
+        nextGuides.push({ points: [0, t.pos, cw, t.pos] });
+        break;
+      }
+    }
+
+    setGuides(nextGuides);
+  }
 
   return (
     <div
       ref={containerRef}
-      className="w-full flex items-center justify-center bg-[#f3f1ec] border border-[#e7e5e0] rounded-2xl p-2 sm:p-4 overflow-hidden"
+      className="w-full relative flex flex-col items-center bg-[#f3f1ec] border border-[#e7e5e0] rounded-2xl p-2 sm:p-4 gap-2"
     >
-      <div
-        className="shadow-md rounded-lg overflow-hidden bg-white"
-        style={{ width: displayW, height: displayH }}
-      >
-        <Stage
-          ref={stageRef}
-          width={displayW}
-          height={displayH}
-          scaleX={stageScale}
-          scaleY={stageScale}
-          onMouseDown={(e) => {
-            if (e.target === e.target.getStage() || e.target.name() === "canvas-bg") {
-              onSelect(null);
-            }
-          }}
-          onTouchStart={(e) => {
-            if (e.target === e.target.getStage() || e.target.name() === "canvas-bg") {
-              onSelect(null);
-            }
-          }}
+      {/* Compact Zoom Controls */}
+      <div className="w-full flex items-center justify-between gap-2 px-1">
+        <span className="text-[11px] font-medium text-[#71717a]">
+          {doc.canvas.width} × {doc.canvas.height} px
+        </span>
+        <div className="inline-flex items-center gap-1 bg-white border border-[#e7e5e0] rounded-lg p-0.5 shadow-2xs">
+          <button
+            type="button"
+            title={locale === "bn" ? "জুম আউট" : "Zoom out"}
+            onClick={() => setUserZoom((z) => Math.max(0.2, Math.round(((z ?? stageScale) - 0.1) * 100) / 100))}
+            className="p-1 rounded hover:bg-[#f3f1ec] text-[#52525b] cursor-pointer"
+          >
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            title={locale === "bn" ? "স্ক্রিনে ফিট" : "Fit to screen"}
+            onClick={() => setUserZoom(null)}
+            className="px-2 py-0.5 text-[11px] font-semibold text-[#18181b] hover:bg-[#f3f1ec] rounded cursor-pointer inline-flex items-center gap-1"
+          >
+            <Maximize2 className="w-3 h-3 text-[#0f766e]" />
+            <span>{Math.round(effectiveScale * 100)}%</span>
+          </button>
+          <button
+            type="button"
+            title={locale === "bn" ? "জুম ইন" : "Zoom in"}
+            onClick={() => setUserZoom((z) => Math.min(1.5, Math.round(((z ?? stageScale) + 0.1) * 100) / 100))}
+            className="p-1 rounded hover:bg-[#f3f1ec] text-[#52525b] cursor-pointer"
+          >
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div className={`w-full flex ${userZoom !== null ? "overflow-auto max-h-[75vh] justify-start sm:justify-center" : "overflow-hidden justify-center"}`}>
+        <div
+          className="shadow-md rounded-lg overflow-hidden bg-white touch-none shrink-0"
+          style={{ width: displayW, height: displayH }}
         >
-          <Layer>
+          <Stage
+            ref={stageRef}
+            width={displayW}
+            height={displayH}
+            scaleX={effectiveScale}
+            scaleY={effectiveScale}
+            onMouseDown={(e) => {
+              if (e.target === e.target.getStage() || e.target.name() === "canvas-bg") {
+                onSelect(null);
+              }
+            }}
+            onTouchStart={(e) => {
+              if (e.target === e.target.getStage() || e.target.name() === "canvas-bg") {
+                onSelect(null);
+              }
+            }}
+          >
+            <Layer
+              onDragMove={handleLayerDragMove}
+              onDragEnd={() => setGuides([])}
+            >
             {/* Background */}
             {(() => {
               const g = doc.canvas.gradient;
@@ -695,6 +865,7 @@ export function CanvasStageView({
                     layer={layer}
                     onSelect={() => onSelect(layer.id)}
                     onChange={(patch) => onUpdateLayer(layer.id, patch)}
+                    onEditRequest={() => onTextEditRequest?.(layer.id)}
                   />
                 );
               }
@@ -734,6 +905,17 @@ export function CanvasStageView({
                 );
               }
 
+              if (layer.type === "icon") {
+                return (
+                  <IconLayerNode
+                    key={layer.id}
+                    layer={layer}
+                    onSelect={() => onSelect(layer.id)}
+                    onChange={(patch) => onUpdateLayer(layer.id, patch)}
+                  />
+                );
+              }
+
               return null;
             })}
 
@@ -762,10 +944,23 @@ export function CanvasStageView({
               </Group>
             )}
 
+            {/* Snap Guides */}
+            {guides.map((g, idx) => (
+              <Line
+                key={idx}
+                points={g.points}
+                stroke="#0f766e"
+                strokeWidth={2 / effectiveScale}
+                dash={[8, 6]}
+                listening={false}
+              />
+            ))}
+
             <Transformer
               ref={trRef}
               rotateEnabled={true}
-              anchorSize={10}
+              anchorSize={isTouchDevice ? 20 : 12}
+              anchorCornerRadius={isTouchDevice ? 10 : 3}
               borderStroke="#0f766e"
               anchorStroke="#0f766e"
               anchorFill="#ffffff"
@@ -776,6 +971,7 @@ export function CanvasStageView({
             />
           </Layer>
         </Stage>
+        </div>
       </div>
     </div>
   );

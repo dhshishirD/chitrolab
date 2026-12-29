@@ -98,7 +98,10 @@ export function BackgroundRemoverTool({ locale }: { locale: Locale }) {
     );
 
     try {
-      const safeInput = await downscaleForMobileSafety(file, 1600);
+      const mem = (navigator as { deviceMemory?: number }).deviceMemory;
+      const isMobile = typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
+      const maxDim = (mem && mem <= 4) || isMobile ? 1280 : 1600;
+      const safeInput = await downscaleForMobileSafety(file, maxDim);
       setProgressText(
         isBn
           ? "ব্রাউজার AI মডেল লোড হচ্ছে (প্রথমবার ~৪০MB, পরে অফলাইন ক্যাশ থেকে চলবে)..."
@@ -260,9 +263,18 @@ export function BackgroundRemoverTool({ locale }: { locale: Locale }) {
         )}
 
         {error && (
-          <p className="text-xs text-[#9a3412] bg-[#fff7ed] border border-[#fed7aa] px-3 py-2 rounded-lg">
-            {error}
-          </p>
+          <div className="text-xs text-[#9a3412] bg-[#fff7ed] border border-[#fed7aa] px-3 py-2 rounded-lg flex items-center justify-between gap-2">
+            <span>{error}</span>
+            {file && !processing && (
+              <button
+                type="button"
+                onClick={runRemoval}
+                className="shrink-0 font-semibold underline hover:no-underline cursor-pointer"
+              >
+                {isBn ? "আবার চেষ্টা করুন" : "Retry"}
+              </button>
+            )}
+          </div>
         )}
 
         {/* Backdrop Color Selector */}

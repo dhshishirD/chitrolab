@@ -31,7 +31,13 @@ import {
   Undo2,
   Unlock,
 } from "lucide-react";
-import { BANGLA_FONTS } from "@/config/fonts";
+import {
+  STUDIO_ICONS,
+  STUDIO_ICON_CATEGORIES,
+  type StudioIconCategory,
+  type StudioIconItem,
+} from "@/config/icons";
+import { SITE_CONFIG } from "@/config/site";
 import { toBanglaDigits, type Locale } from "@/i18n/types";
 import { ensureCanvasFontsStylesheet, ensureFontsLoaded } from "@/lib/editor/fonts-loader";
 import { exportBulkIdSheetPdf, exportPrintReadyPdf, parseBulkIdCsv } from "@/lib/editor/print-pdf";
@@ -47,6 +53,8 @@ import { deleteDraft, listDrafts, saveDraft } from "@/lib/storage/drafts";
 import { recordToolUsage } from "@/lib/storage/recent";
 import { TemplateThumbnail } from "./TemplateThumbnail";
 import { VisualFontPicker } from "./VisualFontPicker";
+import { BrandKitPanel } from "./BrandKitPanel";
+import { MobileStudioDock } from "./MobileStudioDock";
 import {
   SvgPosterStageView,
   type SvgImageSlotItem,
@@ -66,7 +74,7 @@ const CanvasStageView = dynamic(
   }
 );
 
-const STICKER_SET = ["😂", "🔥", "😭", "🫡", "💯", "❤️", "👀", "⚡", "🎉", "👏", "🤔", "🇧🇩"];
+const STICKER_SET = ["😂", "🔥", "😭", "😎", "💯", "❤️", "👀", "⚡", "🎉", "👏", "🤔", "🇧🇩"];
 
 const SIZE_PRESETS = [
   { id: "sq", label: "1080×1080 (Square)", w: 1080, h: 1080 },
@@ -183,6 +191,8 @@ export function StudioWorkspace({
     templates[0]?.safety.defaultSatireBadge ?? false
   );
   const [showStickers, setShowStickers] = useState(false);
+  const [pickerTab, setPickerTab] = useState<"icons" | "emoji">("icons");
+  const [iconCat, setIconCat] = useState<StudioIconCategory>("contact");
   const [showDrafts, setShowDrafts] = useState(false);
   const [showBrandKit, setShowBrandKit] = useState(false);
   const [showQuickFill, setShowQuickFill] = useState(false);
@@ -436,6 +446,25 @@ export function StudioWorkspace({
     setShowStickers(false);
   }
 
+  function addIconLayer(item: StudioIconItem) {
+    const id = `ico-${Date.now()}`;
+    const next = cloneDoc(doc);
+    next.layers.push({
+      id,
+      type: "icon",
+      src: item.src,
+      label: item.label[locale],
+      x: Math.round(doc.canvas.width * 0.45),
+      y: Math.round(doc.canvas.height * 0.45),
+      width: 96,
+      height: 96,
+      tint: "#0f766e",
+    });
+    commitDoc(next);
+    setSelectedId(id);
+    setShowStickers(false);
+  }
+
   function requestPhotoUpload(targetSlotId: string | null) {
     pendingSlotIdRef.current = targetSlotId;
     uploadInputRef.current?.click();
@@ -540,6 +569,81 @@ export function StudioWorkspace({
     commitDoc(next);
     setSelectedId(null);
   }
+
+  const shortcutRef = useRef({
+    handleUndo,
+    handleRedo,
+    duplicateLayer,
+    deleteLayer,
+    updateLayer,
+    selectedLayer,
+    isSvgPoster,
+  });
+
+  useEffect(() => {
+    shortcutRef.current = {
+      handleUndo,
+      handleRedo,
+      duplicateLayer,
+      deleteLayer,
+      updateLayer,
+      selectedLayer,
+      isSvgPoster,
+    };
+  });
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const s = shortcutRef.current;
+      const mod = e.ctrlKey || e.metaKey;
+
+      if (mod && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        if (e.shiftKey) s.handleRedo();
+        else s.handleUndo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        s.handleRedo();
+        return;
+      }
+      if (s.isSvgPoster || !s.selectedLayer) return;
+
+      if (mod && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        s.duplicateLayer(s.selectedLayer.id);
+        return;
+      }
+      if ((e.key === "Delete" || e.key === "Backspace") && !s.selectedLayer.locked) {
+        e.preventDefault();
+        s.deleteLayer(s.selectedLayer.id);
+        return;
+      }
+      if (!s.selectedLayer.locked && ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        const step = e.shiftKey ? 10 : 1;
+        const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
+        const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
+        s.updateLayer(s.selectedLayer.id, {
+          x: s.selectedLayer.x + dx,
+          y: s.selectedLayer.y + dy,
+        });
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   async function exportCanvas(format: "png" | "jpeg", requestedScale: 1 | 2 | 3) {
     if (isSvgPoster) {
@@ -884,153 +988,43 @@ export function StudioWorkspace({
 
         {/* Brand Kit Drawer (Save once, apply across all templates) */}
         {showBrandKit && (
-          <div className="p-4 rounded-xl bg-[#faf8f4] border border-[#e5e1d8] space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-xs sm:text-sm font-bold text-[#141817]">
-                  {isBn
-                    ? "আপনার ব্র্যান্ড কিট (একবার সেভ করলে সব ডিজাইনে ১ ক্লিকে বসবে)"
-                    : "Your Brand Kit (Save once, apply to any template in 1 click)"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                id="btn-apply-brand-kit"
-                onClick={async () => {
-                  saveBrandKit(brandKit);
-                  await ensureFontsLoaded([brandKit.fontFamily]);
-                  const next = cloneDoc(doc);
-                  next.layers = next.layers.map((layer) => {
-                    if (layer.bindingKey === "brandName" && layer.type === "text") {
-                      return { ...layer, text: brandKit.companyName, fontFamily: brandKit.fontFamily };
-                    }
-                    if (layer.bindingKey === "brandTagline" && layer.type === "text") {
-                      return { ...layer, text: brandKit.tagline, fontFamily: brandKit.fontFamily };
-                    }
-                    if (layer.bindingKey === "brandContact" && layer.type === "text") {
-                      return {
-                        ...layer,
-                        text: `${brandKit.phone}  ·  ${brandKit.email}\n${brandKit.address}`,
-                        fontFamily: brandKit.fontFamily,
-                      };
-                    }
-                    if (layer.bindingKey === "brandLogo" && layer.type === "image-slot" && brandKit.logoDataUrl) {
-                      return { ...layer, src: brandKit.logoDataUrl };
-                    }
-                    if (layer.bindingKey === "brandPrimaryBg" && (layer.type === "rect" || layer.type === "circle")) {
-                      return { ...layer, fill: brandKit.primaryColor };
-                    }
-                    if (layer.bindingKey === "brandAccentBg" && (layer.type === "rect" || layer.type === "circle")) {
-                      return { ...layer, fill: brandKit.accentColor };
-                    }
-                    return layer;
-                  });
-                  commitDoc(next);
-                  setShowBrandKit(false);
-                }}
-                className="btn-primary px-3.5 py-1.5 rounded-lg text-xs cursor-pointer"
-              >
-                {isBn ? "সেভ ও ক্যানভাসে বসান" : "Save & Apply to Canvas"}
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input
-                type="text"
-                value={brandKit.companyName}
-                onChange={(e) => setBrandKit({ ...brandKit, companyName: e.target.value })}
-                placeholder={isBn ? "কোম্পানির নাম" : "Company Name"}
-                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
-              />
-              <input
-                type="text"
-                value={brandKit.tagline}
-                onChange={(e) => setBrandKit({ ...brandKit, tagline: e.target.value })}
-                placeholder={isBn ? "স্লোগান / ট্যাগলাইন" : "Tagline"}
-                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
-              />
-              <input
-                type="text"
-                value={brandKit.phone}
-                onChange={(e) => setBrandKit({ ...brandKit, phone: e.target.value })}
-                placeholder={isBn ? "ফোন নম্বর" : "Phone"}
-                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
-              />
-              <input
-                type="email"
-                value={brandKit.email}
-                onChange={(e) => setBrandKit({ ...brandKit, email: e.target.value })}
-                placeholder={isBn ? "ইমেইল" : "Email"}
-                className="px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
-              />
-              <input
-                type="text"
-                value={brandKit.address}
-                onChange={(e) => setBrandKit({ ...brandKit, address: e.target.value })}
-                placeholder={isBn ? "ঠিকানা" : "Address"}
-                className="sm:col-span-2 px-3 py-2 rounded-lg border border-[#cfc9bc] bg-white text-xs"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4a524f]">
-                <span>{isBn ? "প্রাইমারি রঙ:" : "Primary:"}</span>
-                <input
-                  type="color"
-                  value={brandKit.primaryColor}
-                  onChange={(e) => setBrandKit({ ...brandKit, primaryColor: e.target.value })}
-                  className="w-8 h-7 rounded border border-[#cfc9bc] cursor-pointer"
-                />
-              </label>
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#4a524f]">
-                <span>{isBn ? "অ্যাকসেন্ট:" : "Accent:"}</span>
-                <input
-                  type="color"
-                  value={brandKit.accentColor}
-                  onChange={(e) => setBrandKit({ ...brandKit, accentColor: e.target.value })}
-                  className="w-8 h-7 rounded border border-[#cfc9bc] cursor-pointer"
-                />
-              </label>
-              <select
-                value={brandKit.fontFamily}
-                onChange={(e) => setBrandKit({ ...brandKit, fontFamily: e.target.value })}
-                className="px-2.5 py-1.5 rounded-lg border border-[#cfc9bc] bg-white text-xs"
-              >
-                {BANGLA_FONTS.map((f) => (
-                  <option key={f.id} value={f.family}>
-                    {f.label[locale]}
-                  </option>
-                ))}
-              </select>
-              <label className="btn-secondary px-3 py-1.5 rounded-lg text-xs cursor-pointer">
-                <span>
-                  {brandKit.logoDataUrl
-                    ? isBn
-                      ? "লোগো পরিবর্তন করুন ✓"
-                      : "Change Logo ✓"
-                    : isBn
-                    ? "লোগো আপলোড করুন"
-                    : "Upload Logo"}
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (!f) return;
-                    const reader = new FileReader();
-                    reader.onload = () => {
-                      if (typeof reader.result === "string") {
-                        setBrandKit((prev) => ({ ...prev, logoDataUrl: reader.result as string }));
-                      }
-                    };
-                    reader.readAsDataURL(f);
-                  }}
-                />
-              </label>
-            </div>
-          </div>
+          <BrandKitPanel
+            locale={locale}
+            brandKit={brandKit}
+            onChange={setBrandKit}
+            onApply={async () => {
+              saveBrandKit(brandKit);
+              await ensureFontsLoaded([brandKit.fontFamily]);
+              const next = cloneDoc(doc);
+              next.layers = next.layers.map((layer) => {
+                if (layer.bindingKey === "brandName" && layer.type === "text") {
+                  return { ...layer, text: brandKit.companyName, fontFamily: brandKit.fontFamily };
+                }
+                if (layer.bindingKey === "brandTagline" && layer.type === "text") {
+                  return { ...layer, text: brandKit.tagline, fontFamily: brandKit.fontFamily };
+                }
+                if (layer.bindingKey === "brandContact" && layer.type === "text") {
+                  return {
+                    ...layer,
+                    text: `${brandKit.phone}  ·  ${brandKit.email}\n${brandKit.address}`,
+                    fontFamily: brandKit.fontFamily,
+                  };
+                }
+                if (layer.bindingKey === "brandLogo" && layer.type === "image-slot" && brandKit.logoDataUrl) {
+                  return { ...layer, src: brandKit.logoDataUrl };
+                }
+                if (layer.bindingKey === "brandPrimaryBg" && (layer.type === "rect" || layer.type === "circle")) {
+                  return { ...layer, fill: brandKit.primaryColor };
+                }
+                if (layer.bindingKey === "brandAccentBg" && (layer.type === "rect" || layer.type === "circle")) {
+                  return { ...layer, fill: brandKit.accentColor };
+                }
+                return layer;
+              });
+              commitDoc(next);
+              setShowBrandKit(false);
+            }}
+          />
         )}
 
         {/* Horizontal Visual Template Picker */}
@@ -1188,20 +1182,83 @@ export function StudioWorkspace({
                       className="btn-secondary px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Smile className="w-3.5 h-3.5 text-[#0f766e]" />
-                      <span>{isBn ? "+ স্টিকার" : "+ Sticker"}</span>
+                      <span>{isBn ? "+ আইকন" : "+ Icon"}</span>
                     </button>
                     {showStickers && (
-                      <div className="absolute right-0 mt-1.5 z-30 bg-white border border-[#e7e5e0] rounded-xl p-2 shadow-lg grid grid-cols-6 gap-1 w-56">
-                        {STICKER_SET.map((em) => (
+                      <div className="absolute right-0 mt-1.5 z-30 bg-white border border-[#e7e5e0] rounded-xl p-2.5 shadow-lg w-72 max-w-[calc(100vw-2rem)] space-y-2">
+                        <div className="grid grid-cols-2 gap-1 bg-[#f3f1ec] p-0.5 rounded-lg text-[11px] font-semibold">
                           <button
-                            key={em}
                             type="button"
-                            onClick={() => addSticker(em)}
-                            className="text-xl p-1.5 hover:bg-[#f3f1ec] rounded-lg cursor-pointer"
+                            onClick={() => setPickerTab("icons")}
+                            className={`py-1 rounded-md cursor-pointer ${
+                              pickerTab === "icons" ? "bg-white text-[#18181b] shadow-2xs" : "text-[#52525b]"
+                            }`}
                           >
-                            {em}
+                            {isBn ? "আইকন (৪৮)" : "Icons (48)"}
                           </button>
-                        ))}
+                          <button
+                            type="button"
+                            onClick={() => setPickerTab("emoji")}
+                            className={`py-1 rounded-md cursor-pointer ${
+                              pickerTab === "emoji" ? "bg-white text-[#18181b] shadow-2xs" : "text-[#52525b]"
+                            }`}
+                          >
+                            {isBn ? "স্টিকার" : "Stickers"}
+                          </button>
+                        </div>
+
+                        {pickerTab === "icons" ? (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-1">
+                              {STUDIO_ICON_CATEGORIES.map((cat) => (
+                                <button
+                                  key={cat.id}
+                                  type="button"
+                                  onClick={() => setIconCat(cat.id)}
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer ${
+                                    iconCat === cat.id
+                                      ? "bg-[#0f766e] text-white"
+                                      : "bg-[#f3f1ec] text-[#52525b] hover:bg-[#e7e5e0]"
+                                  }`}
+                                >
+                                  {cat.label[locale]}
+                                </button>
+                              ))}
+                            </div>
+                            <div className="grid grid-cols-6 gap-1">
+                              {STUDIO_ICONS.filter((ic) => ic.category === iconCat).map((ic) => (
+                                <button
+                                  key={ic.id}
+                                  type="button"
+                                  title={ic.label[locale]}
+                                  onClick={() => addIconLayer(ic)}
+                                  className="p-2 hover:bg-[#eef7f5] rounded-lg cursor-pointer flex items-center justify-center border border-transparent hover:border-[#cde8e2]"
+                                >
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={ic.src}
+                                    alt={ic.label[locale]}
+                                    loading="lazy"
+                                    className="w-6 h-6 object-contain"
+                                  />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="grid grid-cols-6 gap-1">
+                            {STICKER_SET.map((em) => (
+                              <button
+                                key={em}
+                                type="button"
+                                onClick={() => addSticker(em)}
+                                className="text-xl p-1.5 hover:bg-[#f3f1ec] rounded-lg cursor-pointer"
+                              >
+                                {em}
+                              </button>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1244,6 +1301,15 @@ export function StudioWorkspace({
               onSelect={setSelectedId}
               onUpdateLayer={updateLayer}
               onSlotUploadRequest={(slotId) => requestPhotoUpload(slotId)}
+              onTextEditRequest={(textId) => {
+                setSelectedId(textId);
+                requestAnimationFrame(() => {
+                  const el = document.getElementById("inspector-text") as HTMLTextAreaElement | null;
+                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                  el?.focus();
+                  el?.select();
+                });
+              }}
             />
           )}
 
@@ -1375,8 +1441,8 @@ export function StudioWorkspace({
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
                     isBn
-                      ? "চিত্রল্যাবে ফ্রি বাংলা ডিজাইন ও প্রিন্ট-রেডি কার্ড বানান — ওয়াটারমার্ক নেই! https://chitrolab.pages.dev"
-                      : "Design free watermark-free cards & posters on ChitroLab: https://chitrolab.pages.dev"
+                      ? `চিত্রল্যাবে ফ্রি বাংলা ডিজাইন ও প্রিন্ট-রেডি কার্ড বানান — ওয়াটারমার্ক নেই! ${SITE_CONFIG.url}`
+                      : `Design free watermark-free cards & posters on ChitroLab: ${SITE_CONFIG.url}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1397,7 +1463,7 @@ export function StudioWorkspace({
         </div>
 
         {/* Right / Bottom: Layer & Property Inspector */}
-        <div className="lg:col-span-5 studio-card rounded-2xl p-5 space-y-4">
+        <div id="studio-inspector" className="lg:col-span-5 studio-card rounded-2xl p-5 space-y-4">
           {isSvgPoster ? (
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[#f3f1ec]">
@@ -2047,6 +2113,54 @@ export function StudioWorkspace({
                   </label>
                 </div>
               )}
+
+              {selectedLayer.type === "icon" && (
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <span className="text-xs font-semibold text-[#52525b] block">
+                      {isBn ? "আইকনের রঙ" : "Icon Color"}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="color"
+                        value={selectedLayer.tint ?? "#0f766e"}
+                        onChange={(e) =>
+                          updateLayer(selectedLayer.id, { tint: e.target.value })
+                        }
+                        className="w-12 h-9 rounded-lg border border-[#d6d3cb] cursor-pointer"
+                      />
+                      {["#18181b", "#ffffff", "#0f766e", "#dc2626", "#eab308"].map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => updateLayer(selectedLayer.id, { tint: c })}
+                          className="w-7 h-7 rounded-full border border-[#d6d3cb] cursor-pointer"
+                          style={{ backgroundColor: c }}
+                          title={c}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <label className="text-xs font-semibold text-[#52525b] flex flex-col gap-1">
+                    <span>
+                      {isBn
+                        ? `অস্বচ্ছতা: ${Math.round((selectedLayer.opacity ?? 1) * 100)}%`
+                        : `Opacity: ${Math.round((selectedLayer.opacity ?? 1) * 100)}%`}
+                    </span>
+                    <input
+                      type="range"
+                      min={0.15}
+                      max={1}
+                      step={0.05}
+                      value={selectedLayer.opacity ?? 1}
+                      onChange={(e) =>
+                        updateLayer(selectedLayer.id, { opacity: Number(e.target.value) })
+                      }
+                      className="accent-[#0f766e]"
+                    />
+                  </label>
+                </div>
+              )}
             </>
           ) : (
             /* Canvas Global Settings when nothing is selected */
@@ -2160,49 +2274,40 @@ export function StudioWorkspace({
         </div>
       </div>
 
-      {/* Sticky Mobile Bottom Studio Dock */}
-      <div className="lg:hidden sticky bottom-2 z-30 bg-[#141817]/95 backdrop-blur-md text-white rounded-xl p-2 shadow-lg border border-white/10 grid grid-cols-4 gap-1.5">
-        <button
-          type="button"
-          onClick={() =>
-            requestPhotoUpload(
-              selectedLayer?.type === "image-slot" ? selectedLayer.id : null
-            )
+      <MobileStudioDock
+        isBn={isBn}
+        isSvgPoster={isSvgPoster}
+        exporting={exporting}
+        onPhotoClick={() =>
+          requestPhotoUpload(
+            isSvgPoster
+              ? svgSel.kind === "image"
+                ? svgSel.key
+                : null
+              : selectedLayer?.type === "image-slot"
+              ? selectedLayer.id
+              : null
+          )
+        }
+        onTextClick={() => {
+          if (isSvgPoster) {
+            if (svgSel.kind !== "text" && svgTextGroups.length > 0) {
+              setSvgSel({ kind: "text", key: svgTextGroups[0].key });
+            }
+            document.getElementById("studio-inspector")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          } else {
+            addTextLayer();
           }
-          className="py-2 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 hover:bg-white/10 cursor-pointer"
-        >
-          <ImagePlus className="w-4 h-4 text-[#5eead4]" />
-          <span>{isBn ? "ছবি দিন" : "Photo"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={addTextLayer}
-          className="py-2 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 hover:bg-white/10 cursor-pointer"
-        >
-          <Type className="w-4 h-4 text-[#5eead4]" />
-          <span>{isBn ? "টেক্সট" : "Text"}</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            setShowBrandKit(true);
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }}
-          className="py-2 rounded-lg text-[11px] font-semibold flex flex-col items-center justify-center gap-1 hover:bg-white/10 cursor-pointer"
-        >
-          <Briefcase className="w-4 h-4 text-[#5eead4]" />
-          <span>{isBn ? "ব্র্যান্ড কিট" : "Brand Kit"}</span>
-        </button>
-        <button
-          type="button"
-          disabled={exporting}
-          onClick={() => exportCanvas("png", 2)}
-          className="py-2 rounded-lg text-[11px] font-semibold bg-[#0d5c54] flex flex-col items-center justify-center gap-1 cursor-pointer"
-        >
-          <Download className="w-4 h-4" />
-          <span>{isBn ? "ডাউনলোড" : "Export"}</span>
-        </button>
-      </div>
+        }}
+        onBrandKitClick={() => {
+          setShowBrandKit((v) => {
+            const next = !v;
+            if (next) window.scrollTo({ top: 0, behavior: "smooth" });
+            return next;
+          });
+        }}
+        onExportClick={() => exportCanvas("png", 2)}
+      />
     </div>
   );
 }
